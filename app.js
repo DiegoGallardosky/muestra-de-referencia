@@ -14,7 +14,7 @@
       const item=data.options?.campoCatalogoPorForma?.[p?.forma]?.find(c=>c.nombre===f.nombre);
       if(item)f.catalog_code=item.codigo;
     });
-    localStorage.setItem(STORE_KEY,JSON.stringify(data));
+    // No reemplazar el registro local durante el arranque.
   }catch(e){}
   let currentViewMode = "pieces";
   let selectedPieceId = data.pieces[0]?.id || "";
@@ -32,13 +32,20 @@
   let centralMode=false;
   let editorMode=false;
   let centralSyncTimer=null;
+  let syncState="Conectando…", syncPending=false, syncRunning=false, syncAgain=false;
+  const syncedRows={pieces:new Map(),fields:new Map(),drawings:new Map()};
+  function setSyncState(message){syncState=message;const el=$("syncStatus");if(el)el.textContent=message;}
+  function canonicalRows(){return {pieces:data.pieces.map(centralPieceRowLive),fields:data.fields.map(centralFieldRowLive),drawings:data.designs.filter(d=>!d._draft).map(centralDrawingRowLive)};}
+  function rememberRows(){for(const [table,rows] of Object.entries(canonicalRows())){syncedRows[table].clear();for(const row of rows)syncedRows[table].set(row.uid,JSON.stringify(row));}}
+  window.addEventListener("beforeunload",e=>{if(syncPending||syncRunning){e.preventDefault();e.returnValue="";}});
+  window.addEventListener("online",()=>{if(syncPending&&centralMode&&editorMode)scheduleCentralSync();});
   const centralMediaByLocalKey=new Map();
   const supabaseClient=window.supabase?.createClient
     ? window.supabase.createClient(CENTRAL_DB_READ.url,CENTRAL_DB_READ.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})
     : null;
 
   function setEditingEnabled(enabled){
-    editorMode=!!enabled;
+    editorMode=!!enabled && centralMode;
     const editNav=document.querySelector('[data-nav="editar"]');
     if(editNav){
       editNav.disabled=!editorMode;
@@ -77,7 +84,7 @@
     const {data:row}=await supabaseClient.from("editors").select("user_id").eq("user_id",session.user.id).maybeSingle();
     const isEditor=!!row;
     setEditingEnabled(isEditor);
-    if(isEditor) await cleanupApprovedObsoleteDrawings();
+    // No ejecutar eliminaciones históricas al iniciar sesión.
     if($("authEditorState"))$("authEditorState").textContent=isEditor
       ?"Cuenta autorizada para editar la base central."
       :"La cuenta está autenticada, pero todavía no tiene permiso de edición.";
@@ -120,26 +127,41 @@
   }
 
   async function syncAllCentral(){
-    if(!centralMode||!editorMode||!supabaseClient)return;
+    if(!centralMode||!editorMode||!supabaseClient){if(syncPending)setSyncState("Sin sincronizar · copia local");return false;}
+    if(syncRunning){syncAgain=true;return false;}
+    syncRunning=true;syncPending=true;setSyncState("Guardando en Supabase…");
     try{
-      const pieceRows=data.pieces.map(centralPieceRowLive);
-      const fieldRows=data.fields.map(centralFieldRowLive);
-      const drawingRows=data.designs.filter(d=>!d._draft).map(centralDrawingRowLive);
-      let r=await supabaseClient.from("pieces").upsert(pieceRows,{onConflict:"uid"});if(r.error)throw r.error;
-      r=await supabaseClient.from("fields").upsert(fieldRows,{onConflict:"uid"});if(r.error)throw r.error;
-      r=await supabaseClient.from("drawings").upsert(drawingRows,{onConflict:"uid"});if(r.error)throw r.error;
-
-      if($("authButton"))$("authButton").title="Última sincronización: "+new Date().toLocaleTimeString();
+      // Enviar únicamente registros modificados, no toda la base.
+      const snapshot=canonicalRows();
+      for(const [table,rows] of Object.entries(snapshot)){
+        const changed=rows.filter(row=>syncedRows[table].get(row.uid)!==JSON.stringify(row));
+        if(!changed.length)continue;
+        if(changed.some(row=>!row.uid))throw new Error("Registro sin UID");
+        const r=await supabaseClient.from(table).upsert(changed,{onConflict:"uid"}).select("uid");
+        if(r.error)throw r.error;
+        if((r.data||[]).length!==changed.length)throw new Error("Guardado sin confirmación completa: "+table);
+        for(const row of changed)syncedRows[table].set(row.uid,JSON.stringify(row));
+      }
+      syncPending=Object.entries(canonicalRows()).some(([table,rows])=>rows.some(row=>syncedRows[table].get(row.uid)!==JSON.stringify(row)));
+      setSyncState(syncPending?"Cambios pendientes":"Guardado en Supabase · "+new Date().toLocaleTimeString());
+      return !syncPending;
     }catch(err){
-      console.error("Error de sincronización central",err);
-      toast("No se pudo sincronizar con la base central");
+      console.error("Error de sincronización central",err);syncPending=true;
+      setSyncState("ERROR · cambios pendientes. No cierres la página; reintentá.");
+      toast("No se pudo sincronizar; conservá la copia local");
+      return false;
+    }finally{
+      syncRunning=false;
+      if(syncAgain){syncAgain=false;scheduleCentralSync();}
     }
   }
   function scheduleCentralSync(){
     if(!centralMode||!editorMode)return;
+    syncPending=true;setSyncState("Cambios pendientes de guardar…");
     clearTimeout(centralSyncTimer);
     centralSyncTimer=setTimeout(syncAllCentral,500);
   }
+  if($("retrySync"))$("retrySync").onclick=()=>syncAllCentral();
 
   async function deleteCentralDrawingRow(d){
     if(!centralMode||!editorMode||!supabaseClient||!d?.uid)return;
@@ -181,7 +203,7 @@
 
     const folder=kind==="piece"?"pieces":"drawings";
     const safe=(file.name||"archivo").replace(/[^a-zA-Z0-9._-]/g,"_");
-    const path="live/"+folder+"/"+rec.uid+"/"+safe;
+    const path="live/"+folder+"/"+rec.uid+"/"+crypto.randomUUID()+"_"+safe;
     const {error}=await supabaseClient.storage.from(CENTRAL_DB_READ.bucket).upload(path,file,{upsert:true,contentType:file.type||undefined});
     if(error)throw error;
     const role=kind==="piece"?"piece_photo":"drawing_file";
@@ -217,7 +239,7 @@
   }
 
   function storagePublicUrl(path){
-    return CENTRAL_DB_READ.url+"/storage/v1/object/public/"+CENTRAL_DB_READ.bucket+"/"+path;
+    return CENTRAL_DB_READ.url+"/storage/v1/object/public/"+CENTRAL_DB_READ.bucket+"/"+String(path).split("/").map(encodeURIComponent).join("/");
   }
 
   async function loadCentralData(){
@@ -286,7 +308,15 @@
       });
       const localBeforeCentral=deepClone(data||{pieces:[],fields:[],designs:[]});
       const previousSelectedDesignId=selectedDesignId;
+      const previousRaw=localStorage.getItem(STORE_KEY);
+      if(previousRaw){
+        // Rescatar una versión exacta antes de sustituir la caché local.
+        const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(previousRaw));
+        const hash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");
+        await putLocalFile("recovery:snapshot:"+hash,new Blob([previousRaw],{type:"application/json"}));
+      }
       data=migrateData(central);
+      rememberRows();
 
       // Recuperación no destructiva de cambios locales que todavía no llegaron
       // a Supabase. Si un registro local no existe en la base central, se conserva.
@@ -313,7 +343,10 @@
       mergeUnsynced(data.fields,localBeforeCentral.fields);
       mergeUnsynced(data.designs,localBeforeCentral.designs);
 
+      data.pieces.forEach(p=>{if(p.photo_path)centralMediaByLocalKey.set("piece:"+p.id,p.photo_path);});
+      data.designs.forEach(d=>{if(d.drawing_path)centralMediaByLocalKey.set("design:"+d.id,d.drawing_path);});
       centralMode=true;
+      setSyncState("Base central conectada");
       selectedPieceId=data.pieces[0]?.id||"";
       selectedDesignId=data.designs.some(d=>d.id===previousSelectedDesignId)?previousSelectedDesignId:(data.designs[0]?.id||"");
       localStorage.setItem(STORE_KEY,JSON.stringify(data));
@@ -434,12 +467,10 @@
       const saved = JSON.parse(localStorage.getItem(STORE_KEY));
       if (saved?.pieces && saved?.designs){
         const migrated=migrateData(saved);
-        localStorage.setItem(STORE_KEY,JSON.stringify(migrated));
         return migrated;
       }
     } catch(e){}
     const d = migrateData(deepClone(SEED));
-    localStorage.setItem(STORE_KEY, JSON.stringify(d));
     return d;
   }
   function saveData(){
@@ -451,7 +482,10 @@
         localStorage.setItem(HISTORY_KEY,JSON.stringify(history.slice(0,10)));
       }
     }catch(e){}
-    localStorage.setItem(STORE_KEY, JSON.stringify(data));
+    const raw=JSON.stringify(data);
+    try{localStorage.setItem(STORE_KEY,raw);}catch(err){setSyncState("Aviso: almacenamiento local lleno");}
+    // Copia local de emergencia, no fuente operativa.
+    putLocalFile("recovery:latest",new Blob([raw],{type:"application/json"})).catch(err=>console.error("Copia de emergencia",err));
     refreshStats();
     scheduleCentralSync();
   }
@@ -484,7 +518,10 @@
   }
   async function putFile(key,file){
     if(centralMode&&editorMode){
-      await uploadCentralLiveMedia(key,file);
+      const rescue=crypto.randomUUID();
+      await putLocalFile("recovery:media:"+key+":"+rescue,file);
+      await putLocalFile("recovery:upload:"+key+":"+rescue,new Blob([JSON.stringify(data)],{type:"application/json"}));
+      try{if(!await uploadCentralLiveMedia(key,file))throw new Error("Registro no identificado");}catch(err){setSyncState("ERROR de archivo · original en rescate local");toast("No se subió el archivo; original conservado");throw err;}
       return;
     }
     return putLocalFile(key,file);
@@ -656,7 +693,7 @@
     $("statPieces").textContent=data.pieces.length;
     if($("statFields")) $("statFields").textContent=data.fields.length;
     $("statDesigns").textContent=data.designs.length;
-    if($("centralStatusCounts")) $("centralStatusCounts").textContent=data.pieces.length+" piezas · "+data.fields.length+" campos · "+data.designs.length+" dibujos";
+    if($("centralStatusCounts")) $("centralStatusCounts").textContent=(centralMode?"Base central: ":"Copia local sin verificar: ")+data.pieces.length+" piezas · "+data.fields.length+" campos · "+data.designs.length+" dibujos";
   }
   refreshStats();
 
@@ -1675,14 +1712,23 @@
   if($("exportFullBackup")) $("exportFullBackup").onclick=async()=>{
     const status=$("fullBackupStatus"); if(status)status.textContent="Preparando fotografías y dibujos…";
     try{
-      const entries=await getAllMediaEntries();
-      const media=[];
-      for(const [key,file] of entries){
-        media.push({key,name:file.name||"archivo",type:file.type||"",data:await blobToDataUrl(file)});
+      const snapshot=deepClone(data),media=[],missing=[];
+      const entries=await getAllMediaEntries(),local=new Map(entries);
+      const refs=[...snapshot.pieces.map(p=>({key:"piece:"+p.id,path:p.photo_path,name:p.photo_file_name})),...snapshot.designs.map(d=>({key:"design:"+d.id,path:d.drawing_path,name:d.design_file_name}))];
+      for(const ref of refs){
+        try{
+          let file;
+          if(ref.path){const response=await fetch(storagePublicUrl(ref.path));if(!response.ok)throw new Error("HTTP "+response.status);file=await response.blob();if(!file.size)throw new Error("Archivo vacío");}
+          else file=local.get(ref.key);
+          if(!file){if(ref.name||ref.path)missing.push({key:ref.key,path:ref.path||"",error:"Archivo ausente"});continue;}
+          media.push({key:ref.key,name:ref.name||file.name||"archivo",type:file.type||"",size:file.size,path:ref.path||"",data:await blobToDataUrl(file)});
+        }catch(err){missing.push({key:ref.key,path:ref.path||"",error:String(err.message||err)});}
+        if(status)status.textContent="Archivos recuperados: "+media.length+" · faltantes: "+missing.length;
       }
-      const payload={format:"muestra-referencia-full-backup",version:1,created_at:nowIso(),data,media};
-      download("muestra_referencia_respaldo_completo.json",JSON.stringify(payload),"application/json;charset=utf-8");
-      if(status)status.textContent="Respaldo completo creado: "+media.length+" archivo(s).";
+      const recovery=[];for(const [key,file] of entries)recovery.push({key,name:file.name||"archivo",type:file.type||"",data:await blobToDataUrl(file)});
+      const payload={format:"muestra-referencia-full-backup",version:2,created_at:nowIso(),central_verified:centralMode,complete:centralMode&&!syncPending&&!syncRunning&&!missing.length,data:snapshot,media,missing,recovery,history_raw:localStorage.getItem(HISTORY_KEY)};
+      download("muestra_referencia_"+(payload.complete?"respaldo_completo":"respaldo_PARCIAL")+"_"+nowIso().replace(/[:.]/g,"-")+".json",JSON.stringify(payload),"application/json;charset=utf-8");
+      if(status)status.textContent=(payload.complete?"Respaldo completo":"Respaldo parcial / sin verificar")+" · "+media.length+" archivos · "+missing.length+" faltantes.";
     }catch(err){
       console.error(err); if(status)status.textContent="No se pudo crear el respaldo completo.";
     }
@@ -1899,10 +1945,7 @@
     e.target.value="";
   };
 
-  $("importJson").onchange=async e=>{
-    const f=e.target.files[0];if(!f)return;
-    try{const obj=JSON.parse(await f.text());if(!obj.pieces||!obj.designs)throw new Error("Formato inválido");data=migrateData(obj);saveData();refreshPieceSelect();renderPieceList();renderDesignList();renderCatalog();toast("Respaldo importado y actualizado");}catch(err){alert("No se pudo importar el archivo: "+err.message);}e.target.value="";
-  };
+  if($("importJson")) $("importJson").onchange=e=>{e.target.value="";alert("Importación directa deshabilitada: comparar antes de restaurar.");};
 
   async function renumberDrawingsOnly(){
     const pieceRank=new Map(orderedPieces().map((p,i)=>[p.uid||p.id,i]));
@@ -1961,7 +2004,7 @@
     const rest=ordered.filter(p=>p.uid!==piece.uid);
     rest.splice(target-1,0,piece);
     rest.forEach((p,i)=>p.display_order=i+1);
-    await repairIdSequences();
+    saveData();
     selectedPieceId=data.pieces.find(p=>p.uid===piece.uid)?.id||selectedPieceId;
     loadPieceForm(selectedPieceId);
     return true;
@@ -1974,7 +2017,7 @@
     const target=$("p_order")?.value;
     if(!target){toast("Indicá una posición");return;}
     await movePieceToPosition(p.id,target);
-    toast("Pieza movida a la posición "+target+"; IDs relacionados actualizados");
+    toast("Pieza movida a la posición "+target+"; IDs conservados");
   };
 
   async function applyPendingCommands(){
@@ -2271,14 +2314,7 @@
   supabaseClient?.auth.onAuthStateChange(()=>setTimeout(refreshAuthUI,0));
 
   async function initApp(){
-    // Limpieza puntual solicitada por el usuario: eliminar únicamente el
-    // borrador local accidental MR-D0096. No toca ningún registro central.
-    const accidentalDraft=data.designs.find(d=>d.id==="MR-D0096" && d._draft);
-    if(accidentalDraft){
-      try{ await deleteLocalFile("design:MR-D0096"); }catch(e){}
-      data.designs=data.designs.filter(d=>d!==accidentalDraft);
-      localStorage.setItem(STORE_KEY,JSON.stringify(data));
-    }
+    setEditingEnabled(false);
     const loaded=await loadCentralData();
     if(loaded){
       setEditingEnabled(false);
@@ -2286,7 +2322,7 @@
     }
     refreshStats();
     renderPieceList();renderDesignList();loadPieceForm(selectedPieceId);renderCatalog();
-    if(!loaded)applyPendingCommands();
+    if(!loaded){setEditingEnabled(false);setSyncState("Sin conexión central · no editar. Usá el rescate local.");}
   }
   // Initial render
   initApp();
