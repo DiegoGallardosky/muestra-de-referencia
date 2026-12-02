@@ -1,0 +1,52 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Respaldo integral de la muestra</title><style>body{font:16px system-ui;max-width:750px;margin:40px auto;padding:0 20px;color:#173329;background:#f5f7f4}button{font:inherit;background:#173329;color:white;border:0;border-radius:8px;padding:14px 20px}button:disabled{opacity:.5}pre{white-space:pre-wrap;background:white;padding:18px;border:1px solid #ddd}progress{width:100%;height:18px}small{display:block;margin:16px 0}</style></head><body><h1>Respaldo integral de la muestra</h1><p>Descargá una copia independiente de Supabase con todos los registros arqueológicos, relaciones, metadatos y archivos visuales del inventario central, incluso versiones anteriores de imágenes. No modifica ni sincroniza la base de datos.</p><p>Antes de comenzar, terminá las ediciones abiertas. No modifiques la muestra mientras se realiza la copia.</p><button id="go">Descargar respaldo integral</button><progress id="bar" value="0" max="1"></progress><pre id="status" role="status" aria-live="polite">Listo para consultar la base central.</pre><small>Un archivo marcado PARCIAL no debe considerarse un respaldo completo. Conservá las copias fuera del navegador. No incluye contraseñas ni cuentas de acceso.</small><script>
+const base="https://flgphfyywoflvlvkeewe.supabase.co";
+const key="sb_publishable_s71OVIx3xZ_AEAGg0D97nw_2TQrj9T5";
+const tables={pieces:"uid",fields:"uid",drawings:"uid",media_assets:"uid",app_meta:"key"};
+const status=document.getElementById("status"),bar=document.getElementById("bar"),btn=document.getElementById("go");
+async function getTable(table,order){
+ const rows=[];const size=200;
+ for(let offset=0;;offset+=size){
+  const r=await fetch(base+"/rest/v1/"+table+"?select=*&order="+order+".asc&limit="+size+"&offset="+offset,{headers:{apikey:key,Prefer:"count=exact"},cache:"no-store"});
+  if(!r.ok)throw Error(table+": HTTP "+r.status);
+  const page=await r.json();if(!Array.isArray(page))throw Error("Respuesta inválida "+table);
+  rows.push(...page);const total=Number(r.headers.get("content-range")?.split("/")[1]);
+  if(page.length<size){if(Number.isFinite(total)&&total!==rows.length)throw Error("Inventario inconsistente: "+table);break;}
+ }
+ return rows;
+}
+async function snapshot(){const t={};for(const [name,order] of Object.entries(tables))t[name]=await getTable(name,order);return t;}
+const b64=blob=>new Promise((ok,fail)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>fail(r.error);r.readAsDataURL(blob);});
+async function hash(buffer){const bytes=new Uint8Array(await crypto.subtle.digest("SHA-256",buffer));return Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("");}
+btn.onclick=async()=>{
+ btn.disabled=true;bar.value=0;status.textContent="Consultando tablas…";
+ try{
+  const started=new Date().toISOString(),data=await snapshot(),media=[],errors=[];
+  if(!data.pieces.length||!data.fields.length||!data.drawings.length||!data.media_assets.length)throw Error("La base devuelta está vacía o incompleta");
+  const refs=new Set(data.media_assets.map(m=>m.storage_path));
+  for(const p of data.pieces)if(p.photo_path&&!refs.has(p.photo_path))errors.push({record:p.uid,error:"Foto fuera del inventario",path:p.photo_path});
+  for(const d of data.drawings)if(d.drawing_path&&!refs.has(d.drawing_path))errors.push({record:d.uid,error:"Dibujo fuera del inventario",path:d.drawing_path});
+  const assets=data.media_assets;bar.max=assets.length;let done=0;
+  for(let i=0;i<assets.length;i+=4){
+   await Promise.all(assets.slice(i,i+4).map(async m=>{
+    try{
+     if(!m.storage_path)throw Error("Ruta vacía");
+     const url=base+"/storage/v1/object/public/reference-media/"+m.storage_path.split("/").map(encodeURIComponent).join("/");
+     const r=await fetch(url,{cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);
+     const blob=await r.blob();if(!blob.size)throw Error("Archivo vacío");
+     const expected=Number(m.byte_size);if(expected>0&&expected!==blob.size)throw Error("Tamaño diferente del inventario");
+     const sha256=await hash(await blob.arrayBuffer());
+     if(m.sha256&&String(m.sha256).toLowerCase()!==sha256)throw Error("Huella SHA-256 distinta");
+     media.push({uid:m.uid,storage_path:m.storage_path,source_local_key:m.source_local_key,original_filename:m.original_filename,mime_type:blob.type,size:blob.size,sha256,data:await b64(blob)});
+    }catch(e){errors.push({uid:m.uid,path:m.storage_path,error:String(e.message||e)});}
+    done++;bar.value=done;status.textContent="Descargando "+done+"/"+assets.length+" archivos · "+media.length+" correctos · "+errors.length+" incidencias";
+   }));
+  }
+  status.textContent="Verificando que la base no haya cambiado durante la copia…";
+  let stable=false;try{stable=JSON.stringify(data)===JSON.stringify(await snapshot());if(!stable)errors.push({error:"Los registros cambiaron durante la copia"});}catch(e){errors.push({error:"No se pudo verificar la versión final: "+e.message});}
+  const complete=stable&&errors.length===0&&media.length===assets.length;
+  const payload={format:"muestra-referencia-respaldo-integral-central",version:1,started_at:started,created_at:new Date().toISOString(),complete,stable,counts:Object.fromEntries(Object.entries(data).map(([k,v])=>[k,v.length])),tables:data,media:media.sort((a,b)=>a.storage_path.localeCompare(b.storage_path)),errors};
+  const file=new Blob([JSON.stringify(payload)],{type:"application/json"}),url=URL.createObjectURL(file),a=document.createElement("a");a.href=url;a.download="muestra_referencia_"+(complete?"INTEGRAL":"PARCIAL")+"_"+new Date().toISOString().replace(/[:.]/g,"-")+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  status.textContent=(complete?"RESPALDO INTEGRAL VERIFICADO":"RESPALDO PARCIAL: revisar incidencias")+"\nPiezas: "+data.pieces.length+" · Campos: "+data.fields.length+" · Diseños: "+data.drawings.length+"\nArchivos: "+media.length+"/"+assets.length+" · Tamaño del respaldo: "+(file.size/1000000).toFixed(1)+" MB\n"+errors.map(e=>JSON.stringify(e)).join("\n");
+ }catch(e){status.textContent="No se generó el respaldo: "+e.message;}finally{btn.disabled=false;}
+};
+</script></body></html>
