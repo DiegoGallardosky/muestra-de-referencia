@@ -4,9 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#10251d">
-  <title>Muestra de referencia · Tradición San Francisco</title>
+  <title>ArqueoPattern · Tradición San Francisco</title>
+  <link rel="icon" type="image/svg+xml" href="assets/arqueopattern-piedra-e8.svg">
   <link rel="stylesheet" href="styles.css?v=20261123-completas">
   <style>
+    #inicio .hero { grid-template-columns: minmax(0, 1.25fr) minmax(0, .85fr); gap: clamp(26px,4vw,60px); }
+    #inicio .hero h1 { font-size: clamp(44px,6.65vw,96px); line-height: 1.05; }
+    #inicio .hero-actions { flex-wrap: wrap; }
+    #inicio .hero-symbol img { display: block; width: min(100%,460px); height: auto; border-radius: 5%; }
+    @media (max-width: 900px) {
+      #inicio .hero { grid-template-columns: minmax(0, 1fr); padding: 26px 0; }
+      #inicio .hero-symbol img { width: min(60vw, 280px); }
+      #inicio .hero h1 { font-size: clamp(32px,10.4vw,72px); }
+    }
     #inicio .scheme-entry {
       display: flex;
       flex-wrap: wrap;
@@ -36,8 +46,8 @@
 <body>
   <header class="topbar">
     <a class="brand" href="#inicio" data-nav="inicio">
-      <span class="brand-mark">SF</span>
-      <span><strong>Muestra de referencia</strong><small>Tradición San Francisco</small></span>
+      <img src="assets/arqueopattern-piedra-e8.svg" width="44" height="48" alt="" style="border-radius:7px;object-fit:contain;flex:none">
+      <span><strong>ArqueoPattern</strong><small>Tradición San Francisco</small></span>
     </a>
     <nav>
       <button class="nav-btn active" data-nav="inicio">Inicio</button>
@@ -54,8 +64,8 @@
     <section id="inicio" class="view active">
       <div class="hero">
         <div class="hero-copy">
-          <span class="eyebrow">BASE ANALÍTICA · ARQUEOLOGÍA</span>
-          <h1>Muestra de referencia</h1>
+          <span class="eyebrow">MUESTRA DE REFERENCIA · TRADICIÓN SAN FRANCISCO</span>
+          <h1>ArqueoPattern</h1>
           <p>Registro integrado de piezas cerámicas completas y semicompletas, campos decorativos y diseños de referencia vinculados al estudio de los lenguajes visuales de la Tradición San Francisco.</p>
           <div class="hero-actions">
             <button class="primary" data-nav="muestra">Acceder a la muestra</button>
@@ -74,12 +84,8 @@
             <div><strong id="statDesigns">74</strong><span>Dibujos</span></div>
           </div>
         </div>
-        <div class="hero-symbol" aria-label="Símbolo provisional San Francisco">
-          <div class="symbol-frame">
-            <div class="symbol-step"></div>
-            <span>SF</span>
-            <small>símbolo provisional</small>
-          </div>
+        <div class="hero-symbol">
+          <img src="assets/arqueopattern-piedra-e8.svg" width="1001" height="1090" alt="Chacana oriental con dos serpientes enfrentadas y chevrones del esquema E8">
         </div>
       </div>
       <div class="intro-grid">
