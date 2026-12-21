@@ -3,25 +3,33 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Esquemas · ArqueoPattern</title>
-  <link rel="icon" type="image/svg+xml" href="../assets/arqueopattern-piedra-e8.svg">
+  <title>Esquemas · Arqueo Patterns</title>
+  <link rel="icon" type="image/webp" href="../assets/chacana-oriental.webp">
   <link rel="stylesheet" href="../styles.css?v=20261006-1120">
   <link rel="stylesheet" href="catalogo.css?v=3">
   <script defer src="catalogo.js?v=3"></script>
   <script defer src="conexion.js?v=3"></script>
+  <link rel="stylesheet" href="../interfaz.css?v=20261221a">
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="../#muestra">
-      <img src="../assets/arqueopattern-piedra-e8.svg" width="44" height="48" alt="" style="border-radius:7px;object-fit:contain;flex:none">
-      <span><strong>ArqueoPattern</strong><small>Tradición San Francisco</small></span>
+  <header class="ap-side">
+    <a class="brand" href="../#inicio" >
+      <img src="../assets/chacana-oriental.webp" width="1260" height="1890" alt="">
+      <span><strong>Arqueo Patterns</strong><small>Tradición San Francisco</small></span>
     </a>
-    <a class="secondary catalog-base-link" href="../#muestra">Abrir la base de datos</a>
+    <nav aria-label="Principal">
+      <a class="nav-btn" href="../#inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></svg><span>Inicio</span></a>
+      <a class="nav-btn" href="../#muestra"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span>Muestra</span></a>
+      <a class="nav-btn active" href="#esquemas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 21 12 12 22 3 12Z M12 7 16.5 12 12 17 7.5 12Z"/></svg><span>Esquemas</span></a>
+      
+      <a class="nav-btn" href="../#exportar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3V15M7 10L12 15 17 10M4 15V20H20V15"/></svg><span>Exportar</span></a>
+    </nav>
+    <a class="secondary catalog-base-link" href="../#muestra">Volver a la muestra</a>
   </header>
   <main>
     <section id="esquemas" class="view active">
       <div class="section-head">
-        <div><h2>Esquemas</h2><p>Seleccioná una lámina para verla ampliada y consultar sus rótulos de Inkscape.</p></div>
+        <div><span class="eyebrow">Repertorio gráfico</span><h2>Esquemas</h2><p>Seleccioná una lámina para ver el detalle y sus campos vinculados.</p></div>
         <details class="catalog-management">
           <summary>Gestionar catálogo</summary>
           <div class="scheme-actions">

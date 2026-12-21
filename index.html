@@ -3,111 +3,69 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#10251d">
-  <title>ArqueoPattern · Tradición San Francisco</title>
-  <link rel="icon" type="image/svg+xml" href="assets/arqueopattern-piedra-e8.svg">
+  <meta name="theme-color" content="#fcf6ee">
+  <title>Arqueo Patterns · Tradición San Francisco</title>
+  <link rel="icon" type="image/webp" href="assets/chacana-oriental.webp">
   <link rel="stylesheet" href="styles.css?v=20261123-completas">
-  <style>
-    #inicio .hero { grid-template-columns: minmax(0, 1.25fr) minmax(0, .85fr); gap: clamp(26px,4vw,60px); }
-    #inicio .hero h1 { font-size: clamp(44px,6.65vw,96px); line-height: 1.05; }
-    #inicio .hero-actions { flex-wrap: wrap; }
-    #inicio .hero-symbol img { display: block; width: min(100%,460px); height: auto; border-radius: 5%; }
-    @media (max-width: 900px) {
-      #inicio .hero { grid-template-columns: minmax(0, 1fr); padding: 26px 0; }
-      #inicio .hero-symbol img { width: min(60vw, 280px); }
-      #inicio .hero h1 { font-size: clamp(32px,10.4vw,72px); }
-    }
-    #inicio .scheme-entry {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px 20px;
-      padding: 18px 20px;
-      border: 1px solid var(--line);
-      border-left: 3px solid var(--lime);
-      border-radius: 12px;
-      background: var(--panel);
-    }
-    #inicio .scheme-entry h2 {
-      margin: 0 0 4px;
-      font-size: 1.3rem;
-    }
-    #inicio .scheme-entry p {
-      margin: 0;
-      font-size: .95rem;
-      color: var(--muted);
-    }
-    #inicio .scheme-entry a {
-      text-decoration: none;
-    }
-  </style>
+  
+  <link rel="stylesheet" href="interfaz.css?v=20261221a">
 </head>
 <body>
-  <header class="topbar">
+  <header class="ap-side">
     <a class="brand" href="#inicio" data-nav="inicio">
-      <img src="assets/arqueopattern-piedra-e8.svg" width="44" height="48" alt="" style="border-radius:7px;object-fit:contain;flex:none">
-      <span><strong>ArqueoPattern</strong><small>Tradición San Francisco</small></span>
+      <img src="assets/chacana-oriental.webp" width="1260" height="1890" alt="">
+      <span><strong>Arqueo Patterns</strong><small>Tradición San Francisco</small></span>
     </a>
-    <nav>
-      <button class="nav-btn active" data-nav="inicio">Inicio</button>
-      <button class="nav-btn" data-nav="muestra">Ver muestra</button>
-      <button class="nav-btn" data-nav="editar">Editar</button>
-      <button class="nav-btn" data-nav="exportar">SPSS / Exportar</button>
+    <nav aria-label="Principal">
+      <button class="nav-btn" type="button" data-nav="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></svg><span>Inicio</span></button>
+      <button class="nav-btn active" type="button" data-nav="muestra"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span>Muestra</span></button>
+      <a class="nav-btn" href="esquemas/galeria.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 21 12 12 22 3 12Z M12 7 16.5 12 12 17 7.5 12Z"/></svg><span>Esquemas</span></a>
+      <button class="nav-btn" type="button" data-nav="editar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16 16 4Q18 2 20 4T20 8L8 20 3 21ZM14 6 18 10M13 20H21"/></svg><span>Editar</span></button>
+      <button class="nav-btn" type="button" data-nav="exportar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3V15M7 10L12 15 17 10M4 15V20H20V15"/></svg><span>Exportar</span></button>
     </nav>
-    <button id="authButton" class="sound-btn" type="button">Iniciar sesión</button>
-    <button id="jungleToggle" class="sound-btn" aria-pressed="false" title="Activar ambiente sonoro de selva">◉ Selva</button>
+    <div class="ap-tools">
+      <div class="ap-status"><strong id="syncStatus" role="status" aria-live="polite">Conectando…</strong><button id="retrySync" class="secondary" type="button">Reintentar guardado</button></div>
+      <button id="jungleToggle" class="sound-btn" aria-pressed="false" title="Activar ambiente sonoro de selva">◉ Selva</button>
+      <button id="authButton" class="sound-btn" type="button">Iniciar sesión</button>
+    </div>
   </header>
-
-  <div style="max-width:1400px;margin:8px auto;padding:8px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><strong id="syncStatus" role="status" aria-live="polite">Conectando…</strong><button id="retrySync" class="secondary" type="button">Reintentar guardado</button></div>
-<main>
-    <section id="inicio" class="view active">
+  <main>
+    <section id="inicio" class="view">
       <div class="hero">
         <div class="hero-copy">
-          <span class="eyebrow">MUESTRA DE REFERENCIA · TRADICIÓN SAN FRANCISCO</span>
-          <h1>ArqueoPattern</h1>
-          <p>Registro integrado de piezas cerámicas completas y semicompletas, campos decorativos y diseños de referencia vinculados al estudio de los lenguajes visuales de la Tradición San Francisco.</p>
+          <span class="eyebrow">Tradición San Francisco</span>
+          <h1>Arqueo <em>Patterns</em></h1>
+          <p>Explorá las formas, los diseños y las simetrías de la cerámica de tradición San Francisco.</p>
           <div class="hero-actions">
-            <button class="primary" data-nav="muestra">Acceder a la muestra</button>
-            <button class="secondary" data-nav="editar">Cargar / editar datos</button>
+            <button class="primary" data-nav="muestra">Ver muestra <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12H20M13 5 20 12 13 19"/></svg></button>
+            <a class="secondary" href="esquemas/galeria.html">Consultar esquemas</a>
           </div>
-          <article class="scheme-entry" aria-labelledby="homeSchemesTitle">
-            <div>
-              <h2 id="homeSchemesTitle">Esquemas</h2>
-              <p>Visualizá los 37 esquemas y consultá la información de sus láminas.</p>
-            </div>
-            <a class="primary" href="esquemas/galeria.html">Abrir catálogo de esquemas</a>
-          </article>
           <div class="stats">
-            <div><strong id="statPieces">30</strong><span>Piezas</span></div>
-            <div><strong id="statFields">0</strong><span>Campos</span></div>
-            <div><strong id="statDesigns">74</strong><span>Dibujos</span></div>
+            <div><strong id="statPieces">—</strong><span>Piezas</span></div>
+            <div><strong id="statFields">—</strong><span>Campos decorativos</span></div>
+            <div><strong id="statDesigns">—</strong><span>Diseños</span></div>
           </div>
         </div>
         <div class="hero-symbol">
-          <img src="assets/arqueopattern-piedra-e8.svg" width="1001" height="1090" alt="Chacana oriental con dos serpientes enfrentadas y chevrones del esquema E8">
+          <img src="assets/chacana-oriental.webp" width="1260" height="1890" alt="Chacana oriental y dos serpientes enfrentadas con grecas de tres líneas">
         </div>
-      </div>
-      <div class="intro-grid">
-        <article><span>01</span><h3>Pieza</h3><p>Cada pieza completa o semicompleta posee un ID único MR-Pxxxx.</p></article>
-        <article><span>02</span><h3>Campo decorativo</h3><p>Cada campo posee un ID MR-Cxxxx y constituye la unidad de análisis. Su sector se codifica según la forma de la pieza.</p></article>
-        <article><span>03</span><h3>Dibujo</h3><p>Cada MR-Dxxxx es la representación gráfica de un único campo decorativo.</p></article>
       </div>
     </section>
 
-    <section id="muestra" class="view">
+    <section id="muestra" class="view active">
       <div class="section-head">
-        <div><span class="eyebrow">CATÁLOGO</span><h2>Ver muestra</h2></div>
-        <div class="segmented">
-          <button id="showPiecesBtn" class="active">Muestra de referencia</button>
-          <button id="showDesignsBtn">Dibujos</button>
+        <div><span class="eyebrow">Catálogo de cerámica</span><h2>Muestra de referencia</h2></div>
+        <div class="segmented" role="group" aria-label="Vista del catálogo">
+          <button id="showPiecesBtn" class="active" aria-pressed="true">Piezas y referencias</button>
+          <button id="showDesignsBtn" aria-pressed="false">Diseños</button>
         </div>
       </div>
       <div class="filters">
-        <input id="searchInput" type="search" placeholder="Buscar por ID, sitio, colección, sigla, esquema…">
-        <select id="filterForm"><option value="">Todas las formas</option></select>
-        <select id="filterSite"><option value="">Todos los sitios</option></select>
+        <label class="find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0M15.5 15.5 21 21"/></svg><input id="searchInput" type="search" aria-label="Buscar en la muestra" placeholder="Buscar por ID, sitio o colección…"></label>
+        <select id="filterForm" aria-label="Forma"><option value="">Todas las formas</option></select>
+        <select id="filterSite" aria-label="Sitio"><option value="">Todos los sitios</option></select>
       </div>
+      <div class="result-bar"><span id="results" role="status"></span><button type="button" id="clearFilters" hidden>Limpiar filtros ×</button></div>
       <div id="catalogGrid" class="catalog-grid"></div>
     </section>
 
@@ -211,7 +169,7 @@
     </section>
 
     <section id="exportar" class="view">
-      <div class="section-head"><div><span class="eyebrow">ANÁLISIS</span><h2>SPSS / Exportar</h2><p>La exportación mantiene separadas las unidades pieza y diseño y genera una matriz plana para análisis.</p></div></div>
+      <div class="section-head"><div><span class="eyebrow">ANÁLISIS</span><h2>Exportar datos</h2><p>Descargá las tablas, la matriz para SPSS o una copia de seguridad.</p></div></div>
       <div class="export-grid">
         <article><h3>Piezas</h3><p>Una fila por pieza. Útil para análisis morfológicos, contextuales y de procedencia.</p><button id="exportPieces" class="primary">Descargar piezas.csv</button></article>
         <article><h3>Campos decorativos</h3><p>Una fila por campo decorativo. Es la tabla central de la muestra de referencia.</p><button id="exportFields" class="primary">Descargar campos.csv</button></article>
@@ -224,10 +182,10 @@
         <article><h3>Estado de persistencia</h3><p>Supabase es la fuente principal. Al editar con una cuenta autorizada, los cambios se guardan en la base central y quedan disponibles desde cualquier dispositivo.</p></article>
       </div>
     </section>
-  </main><div id="appVersion" style="position:fixed;right:8px;bottom:6px;font-size:10px;opacity:.45;z-index:20">v2026.11.17-analysis-ready</div>
+  </main>
 
   <dialog id="authDialog" class="auth-dialog">
-    <button id="closeAuthDialog" class="dialog-close" type="button">×</button>
+    <button id="closeAuthDialog" aria-label="Cerrar ventana de acceso" class="dialog-close" type="button">×</button>
     <div id="authLoggedOut">
       <span class="eyebrow">EDICIÓN PROTEGIDA</span>
       <h2>Acceso de editor</h2>
@@ -251,7 +209,7 @@
       <button id="logoutBtn" class="secondary" type="button">Cerrar sesión</button>
     </div>
   </dialog>
-  <dialog id="detailDialog"><button id="closeDialog" class="dialog-close">×</button><div id="dialogContent"></div></dialog>
+  <dialog id="detailDialog"><button id="closeDialog" aria-label="Cerrar ficha" class="dialog-close">×</button><div id="dialogContent"></div></dialog>
   <div id="toast" class="toast" role="status"></div>
 
   <script src="data.js?v=20261114-1145"></script>
@@ -259,5 +217,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.0/dist/umd/supabase.min.js"></script>
   <script>if (!location.hash) history.replaceState(null, "", "#muestra");</script>
   <script src="app.js?v=20261213-catalogo"></script>
+  <script src="interfaz.js?v=20261221a"></script>
 </body>
 </html>
