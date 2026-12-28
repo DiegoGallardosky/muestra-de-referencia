@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow,noarchive"><title>Arqueo Patterns Fragmentos</title>
+<style>
+*{box-sizing:border-box} :root{--ink:#1b3736;--teal:#155c55;--clay:#ab4529;--gray:#586a68;--line:#d9dfd9;--mint:#e2f0eb;--cream:#f7f6f1;--paper:#fff;--rust:#fbebe1}
+body{margin:0;background:var(--cream);font:15px/1.45 "Segoe UI",system-ui,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+button,select,input,textarea{font:inherit;color:inherit;border:1px solid #cdd7d1;border-radius:9px;background:#fff;padding:9px 12px;max-width:100%;min-width:0}
+button,select,summary{cursor:pointer}button{font-weight:600;transition:background .12s;border-color:var(--line)}button:hover:not(:disabled){background:var(--mint);border-color:#8cbcb0}button:disabled{opacity:.35;cursor:default}button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[role=button]:focus-visible{outline:3px solid #d27b42;outline-offset:3px}
+svg{display:block}header{background:#163c39;color:white}.wrap{max-width:1160px;margin:auto;padding:0 30px}.row,.between,.brand,nav,.icons{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}.row{flex-wrap:wrap}header .wrap{min-height:70px}.brand{font-size:18px;font-weight:680;letter-spacing:-.5px}.brand span{font-weight:400;color:#bee0d3}.brand svg{margin-right:1px}
+h1,h2,h3,p{margin:0}h1{font:normal 39px/1.15 Georgia,serif;letter-spacing:-1.5px}h2{font-size:18px;letter-spacing:-.5px}h3{font-size:16px}small,.small,footer{font-size:13px;color:var(--gray)}.eyebrow,.caption{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;font-weight:750;color:var(--teal)}.caption{letter-spacing:1px;color:var(--gray)}
+header small{color:#c7dfd8}header .mark{border:1px solid #64938a;padding:4px 9px;border-radius:20px;font-size:12px;letter-spacing:.5px;color:white}
+.top{margin:24px 0 18px}.top .eyebrow{margin-bottom:6px}nav{gap:5px}nav button,nav select{height:40px}nav button{font-size:23px;line-height:16px;padding:6px 13px}nav select{font-weight:650}nav .org{font-size:14px;margin-right:8px;display:flex;align-items:center;gap:7px}
+.layout{display:grid;grid-template-columns:minmax(285px, .8fr) minmax(0,1.6fr);gap:21px;align-items:start}
+.panel,.field{background:white;border-radius:16px;border:1px solid var(--line);box-shadow:0 2px 3px #1d4a4110;overflow:hidden}
+.panel{padding:20px}.stage{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--teal);font-size:13px;color:#fff;font-weight:650;margin-right:7px;vertical-align:2px}
+.selectshape{font-size:17px;font-weight:650;width:100%;margin-top:15px}.meta{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between;margin-top:14px}.meta b{display:block;font-size:14px;font-weight:600}
+.figure{background-color:#f5f4ed;background-image:radial-gradient(#dddcd2 0.65px,transparent .85px);background-size:10px 10px;border:1px solid #eeeae0;border-radius:12px;margin:17px 0 13px;overflow:hidden;text-align:center}
+.figure svg{width:100%;height:230px;margin:auto}.figure figcaption{font-size:12px;color:#5a675f;padding:0 6px 10px}.maphit{cursor:pointer}.maphit:hover path{stroke:#7e3317;stroke-width:2.2}.maphit:hover text{text-decoration:underline}
+.rule{height:1px;background:var(--line);margin:16px 0}.sidehead{margin:3px 0 13px}.count{color:var(--gray);font-size:13px;font-weight:500}.primary{background:var(--teal);color:white;border-color:var(--teal);font-size:14px}.primary:hover:not(:disabled){background:#0c4a43;color:white}.subtle,.link{background:transparent;border:none;font-weight:650;font-size:14px;padding:5px 8px;color:var(--teal)}.quiet{font-weight:500;font-size:13px;padding:6px 10px}.link{padding:3px 0;text-decoration:underline;text-underline-offset:3px}.field{margin:10px 0}.field.open{border-color:#72a99d;box-shadow:0 2px 6px #163c390c}
+.fieldtop{border:none;border-radius:0;text-align:left;width:100%;padding:15px 18px;gap:12px;display:flex;align-items:center}.open .fieldtop,.open .fieldtop:hover:not(:disabled){background:#edf5f1;border-bottom:1px solid #d2e3dd}.code{font-size:13px;background:var(--rust);color:#97391d;border-radius:8px;min-width:48px;font-weight:750;text-align:center;padding:7px 5px}.field:not(.open) .code{background:#f2f2ec;color:var(--gray)}
+.ftitle{flex:1;min-width:0}.ftitle strong{font-weight:670;font-size:17px;line-height:1.25;letter-spacing:-.25px;display:block}.ftitle small{font-weight:500;display:block;margin-top:3px}.side{font-size:12px;font-weight:600;color:var(--gray);padding:3px 8px;border-radius:6px;background:#f4f2ed}.side.in{color:#5d4c83;background:#f0ecf8}.chev{font-size:19px;line-height:1}.open .chev{transform:rotate(180deg)}
+.content{padding:15px 19px 16px}.content label{font-size:14px;font-weight:600}.content label>select,.content label>input{margin-top:5px;width:100%;display:block;font-size:14px;font-weight:400}.scheme{display:flex;width:100%;align-items:center;text-align:left;padding:10px 0;border:0;border-radius:0;gap:10px;border-bottom:1px solid #e8ece8}.scheme b{font-weight:650;font-size:14px}.scheme .tech{font-weight:500;margin-left:auto;color:var(--teal);font-size:13px;text-align:right}.scheme small{font-size:12px}.eid{display:inline-grid;place-items:center;width:37px;height:29px;border-radius:6px;background:#f3f4f1;color:#364e49;font-size:13px;flex-shrink:0}.edit{width:15px;height:15px;flex-shrink:0;opacity:.58}
+.sym{display:grid;grid-template-columns:1fr 1.16fr;align-items:center;gap:15px;margin:13px 0}.sym select{width:100%;font-size:14px}.sym b{font-size:14px}.sym small{display:block;font-size:12px}
+.detailsline{display:flex;gap:6px;flex-wrap:wrap;border-top:1px solid #ebedea;padding-top:12px}.detailsline button{display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:13px;font-weight:580;padding:7px 10px}.plus{color:var(--teal)}.dot{width:13px;height:13px;border-radius:50%;display:inline-block;box-shadow:inset 0 0 0 1px #1a22221a}
+.tip{font-size:13px;color:#5b493c;line-height:1.5;background:#fbf0df;padding:10px 13px;border-radius:9px;margin-top:11px}.tip b{color:#803d24}.soft{font-size:13px;color:var(--gray);line-height:1.5;background:#f3f5f2;padding:10px 12px;border-radius:8px;margin-top:10px;overflow-wrap:anywhere}
+.note{color:#425450;font-size:14px;overflow-wrap:anywhere;white-space:pre-line;margin-top:6px}.side-note{font-size:13px;color:#586a68;line-height:1.45;margin-top:12px}summary{font-weight:610;font-size:14px}
+footer{padding:18px 0 24px;line-height:1.5;display:flex;gap:9px;justify-content:space-between;align-items:center;flex-wrap:wrap}.footerlinks{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.jump{font-size:12px;padding:5px 8px}
+dialog{color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 90px #001a1c40;width:min(520px,94vw);max-height:89vh;padding:0;overflow:auto}dialog::backdrop{background:#12262477;backdrop-filter:blur(2px)}dialog .head{padding:17px 20px;border-bottom:1px solid var(--line);background:white;position:sticky;top:0;z-index:1}dialog .close{font-size:20px;padding:1px 10px}#inside{padding:17px 20px 21px}dialog h3{margin:16px 0 6px}dialog p{font-size:14px;line-height:1.5;color:#425450;margin-bottom:10px}dialog label:not(.chip){display:block;font-size:14px;font-weight:650;margin:10px 0}dialog :is(input:not([type=checkbox]),select,textarea){display:block;width:100%;font-weight:400;margin-top:5px}dialog .bottom{display:flex;gap:6px;justify-content:flex-end;align-items:center;margin-top:19px}dialog .bottom .remove{margin-right:auto;color:var(--clay)}dialog .bottom button{font-size:14px}.chip{cursor:pointer;border:1px solid var(--line);border-radius:8px;display:flex;align-items:center;gap:6px;padding:6px 10px;font-size:14px}.chip:has(:checked){background:var(--mint);border-color:var(--teal)}.chip input{accent-color:var(--teal)}.palette{display:flex;flex-wrap:wrap;gap:7px}.palette button{font-size:13px;display:inline-flex;gap:5px;align-items:center;padding:7px 9px;font-weight:520}
+dl{margin:0}dt{font-size:12px;color:var(--gray);margin-top:10px}dd{margin:0;padding:3px 0 9px;border-bottom:1px solid var(--line);overflow-wrap:anywhere;font-size:14px;white-space:pre-line}#inside .colorrow{display:flex;align-items:center;gap:7px;border-bottom:1px solid var(--line);padding:7px 0;font-size:14px}#inside .colorrow span:nth-child(2){flex:1}.split{display:grid;grid-template-columns:1fr 1fr;gap:12px}.empty{padding:20px}.muted{color:var(--gray)}.help{font-size:13px;color:var(--gray);line-height:1.5;margin:7px 0}.off{display:none!important}
+@media(min-width:980px){.left{position:sticky;top:12px}}
+@media(max-width:900px){.wrap{padding:0 18px}.layout{gap:13px;grid-template-columns:minmax(257px,.78fr) minmax(0,1.35fr)}.panel{padding:14px}.content{padding:13px}.fieldtop{gap:7px;padding:14px 12px}h1{font-size:34px}.ftitle strong{font-size:15px}.meta{gap:8px}.brand{font-size:16px}.sidehead h2{font-size:16px}.figure svg{height:195px}header small{display:none}}
+@media(max-width:710px){.wrap{padding:0 14px}header .wrap{min-height:55px}.brand{font-size:15px;gap:6px}.brand svg{width:28px}.mark{font-size:11px!important}.top{display:block;margin:18px 0 12px}h1{font-size:33px}nav{margin-top:13px}nav .org{margin-right:auto}.layout{display:block}.left{margin-bottom:19px}.formbox{display:grid;grid-template-columns:1fr minmax(127px,.93fr);gap:7px}.figure{margin:0;grid-area:1/2/4/3;align-self:stretch;display:flex;flex-direction:column;justify-content:center}.figure svg{height:auto;max-height:163px}.figure figcaption{font-size:10px}.selectshape{font-size:15px;margin-top:3px;padding:6px}.meta{margin-top:3px;gap:6px}.meta b{font-size:12px}.meta small{font-size:11px}.rule{margin:11px 0}.ftitle small{font-size:12px}.sidehead{margin-bottom:10px}.sidehead .primary{font-size:13px;padding:8px 9px}.sym{gap:7px}.sym select{padding:8px}.fieldtop{padding:12px 10px}.side{font-size:11px;padding:3px 4px}.code{min-width:41px;font-size:12px}.scheme{gap:7px}.scheme b{font-size:13px}.count{display:none}.small{font-size:12px}.top .eyebrow{margin-bottom:2px}.sym small{font-size:11px}footer{padding-top:8px}.note{font-size:13px}}
+@media(max-width:374px){.brand{font-size:13px}.sidehead h2{font-size:15px}.wrap{padding:0 9px}.ftitle strong{font-size:14px}.sidehead .primary{padding:7px}.sym{display:block}.sym select{margin-top:5px}.sym small{display:none}.side{display:none}}
+
+[hidden]{display:none!important}body{font-size:16px;background:#f5f6f1}.wrap{max-width:1210px}.brand{font-size:19px}header .wrap{min-height:64px}header .protected{color:#c6e8dc;font-size:13px}.top{margin:22px 0 19px}#kind{color:#854426;background:#f1e5d9;padding:6px 11px;font-size:15px;border-radius:8px;font-weight:650}#controls button{display:flex;align-items:center;gap:7px;font-size:14px;line-height:1.25;height:41px}#controls svg{width:17px;height:17px}#controls button.navi{font-size:23px;padding:5px 13px;font-weight:400}.layout{grid-template-columns:minmax(315px,1.04fr) minmax(0,1.38fr);gap:23px}.left{position:static;display:flex;flex-direction:column;gap:14px}.photoPanel{padding:0}.pan{display:flex;align-items:center;overflow:auto;max-height:70vh;min-height:170px;background:#e6e8e3}.photostage{display:flex;gap:2px;background:#d5d9d4}.photo{height:clamp(305px,47vh,460px);border:0;border-radius:0;padding:0;flex:1;position:relative;background:#e2e5df;cursor:zoom-in;overflow:hidden}.photo img{width:100%;height:100%;display:block;object-fit:contain}
+.photo:hover:not(:disabled){background:#dfe3db}.photo .zoom{position:absolute;color:white;background:#172a29cb;line-height:1.3;border-radius:7px;bottom:11px;right:11px;display:flex;gap:6px;align-items:center;padding:7px 10px;font-size:13px}.zoom svg{width:16px;height:16px}
+#gate{max-width:455px;margin:11vh auto 0;padding:28px}#gate h1{font-size:30px;margin:11px 0 14px}#gate p{color:var(--gray);font-size:15px}.metaBox{padding:13px 18px 17px}.metaBox .meta{margin:9px 0 0;display:grid;grid-template-columns:1.12fr 1fr .85fr;gap:12px}.meta b{overflow-wrap:anywhere}.metaBox small{display:block}.panel.notes{padding:15px 18px}.notes .note{font-size:15px;line-height:1.5;color:#344d47}.sidehead{min-height:28px;margin-bottom:10px}.sidehead h2{font-size:22px;font-weight:650}.count{color:#52736b}.field{border-radius:14px;margin:0 0 11px}.field.open{border-color:#97bbae}.fieldtop{padding:14px 16px}.fieldtop .ftitle strong{font-size:17px}.fieldtop .code{color:#a73d21;background:#f7e7dc;border-radius:6px}.fieldtop .side{background:#e2eee8;color:#2a6559}.fieldtop .side.in{background:#eee8f6;color:#725281}.open .fieldtop,.open .fieldtop:hover:not(:disabled){background:#f1f7f3}.fieldtop .chev{display:inline-block;width:10px;height:10px;transform:rotate(45deg);border-right:2px solid #67847a;border-bottom:2px solid #67847a;margin:0 3px 4px 5px}.open .chev{transform:rotate(225deg);margin-top:7px}
+.paintbody{padding:14px 17px 16px}.caption{font-size:12px}.thumbnails{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(165px,100%),1fr));gap:10px;margin-top:8px}.motif{display:flex;flex-direction:column;gap:7px;padding:10px 11px;align-items:stretch;text-align:left;overflow:hidden;font-size:14px;justify-content:flex-start;cursor:zoom-in;border-radius:10px}.motif .pic{height:72px;display:flex;justify-content:center;border-radius:5px;background:#fff;overflow:hidden}.motif .pic img{width:100%;height:71px;object-fit:contain;max-width:251px}.motif .pic img.detail{width:138px;object-fit:cover;object-position:center 38%}
+.motifname{display:flex;align-items:center;gap:8px;font-size:14px;line-height:1.25;font-weight:600}.motifname .eid{background:var(--mint);color:#17594f;height:25px;min-width:36px;width:auto;padding:2px 6px}.motif small{display:block;font-weight:400;font-size:13px;line-height:1.25}
+.symview{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0 0;margin-top:13px;border-top:1px solid #e2e7e1}.symview strong{font-size:16px;display:block;margin-top:4px}.symview small{display:block;line-height:1.4}.sdraw{background:#f6f6f0;border-radius:8px;width:43%;max-width:206px;flex-shrink:0;cursor:zoom-in;padding:4px 6px;border:0}.sdraw svg{width:100%;height:auto}.subfacts{display:flex;flex-wrap:wrap;align-items:center;gap:5px 14px;font-size:14px;color:#3f5852;margin-top:13px}.subfacts span{display:inline-flex;align-items:center;gap:6px;overflow-wrap:anywhere}.subfacts .dot{width:11px;height:11px}.bar{padding-top:10px;margin-top:12px;border-top:1px solid var(--line)}
+.mapbox{display:grid;grid-template-columns:122px 1fr;align-items:center;border:1px solid #d8dfd9;background:#fff;border-radius:13px;padding:8px 15px 8px 8px;gap:12px}.mapbox .figure{margin:0;border:0;background:#f3f2eb}.mapbox .figure svg{height:99px}.mapbox figcaption{display:none}.mapbox p{font-size:14px;margin-top:4px;line-height:1.45;color:#3a524a}.mapbox p b{font-weight:650;color:#213f36}.edblock{display:grid;grid-template-columns:1fr 1fr;gap:10px}.edblock button{text-align:left;background:#f5f7f4;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:6px}.mapbox .sdraw{width:100%;margin-top:5px}.thumbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:10px;margin-top:13px}.thumbgrid button{padding:0;overflow:hidden;font-size:13px;line-height:1.8}.thumbgrid button.active{outline:3px solid var(--teal)}.thumbgrid img{width:100%;height:94px;object-fit:cover;display:block}.thumbgrid b{display:block}.thumbgrid small{font-size:12px}#status{font-size:13px;color:var(--teal)}dialog.wide{width:min(810px,95vw)}.board{width:100%;max-height:52vh;object-fit:contain;background:white}.bigSym{padding:20px 0;background:#f7f6f1;border-radius:10px}.bigSym svg{width:100%;height:auto}footer{border-top:1px solid var(--line);margin-top:18px}.symview select{font-size:14px;width:184px}.scheme{font-size:14px}.scheme svg,.edblock svg{width:16px;height:16px;margin-left:auto}.note{overflow-wrap:anywhere}.dark{font-size:14px;color:#3f5952}.extras{font-size:14px;margin:7px 0}.flash{padding:8px 10px;border-radius:7px;background:var(--mint)}
+@media(max-width:940px){.layout{grid-template-columns:minmax(278px,.93fr) minmax(0,1.2fr);gap:15px}.metaBox .meta{grid-template-columns:1fr 1fr}.paintbody{padding:12px}.thumbnails{grid-template-columns:repeat(auto-fit,minmax(min(132px,100%),1fr))}.fieldtop{padding:12px 10px;gap:6px}.fieldtop .ftitle strong{font-size:15px}.photo{height:315px}#controls button{padding:9px 11px}.mapbox{grid-template-columns:90px 1fr}.mapbox .figure svg{height:83px}.mapbox p{font-size:13px}}
+@media(max-width:710px){.layout{display:flex;flex-direction:column;gap:16px}.left{display:contents}.photoPanel,#fields,.notes{width:100%}.photoPanel{order:0}#fields{order:1}.notes{order:2}.top{margin:15px 0 12px}.top h1{font-size:31px}.top .eyebrow{font-size:11px}#controls{margin-top:10px;justify-content:space-between}.metaBox{padding:10px 14px}.metaBox .meta{grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}.meta b,.meta small{font-size:13px}.brand{font-size:16px}header .wrap{min-height:54px}header .protected{font-size:11px}.photo{height:clamp(230px,34vh,320px)}.sidehead h2{font-size:19px}.sidehead .count{display:inline}.motif{padding:8px}.motifname{font-size:13px;gap:5px;flex-wrap:wrap}.fieldtop .side{display:inline-flex}#kind{font-size:13px;padding:6px 8px}.symview strong{font-size:15px}.thumbnails{gap:7px}.symview small{font-size:12px}.mapbox{grid-template-columns:88px 1fr}.thumbnails .motif:only-child .pic img{max-width:100%}.edblock{gap:7px}.edblock button{padding:7px 8px}.photo .zoom{font-size:12px;padding:5px 7px}.metaBox h2{font-size:16px}.panel.notes{padding:14px}}@media(max-width:390px){header .protected{display:none}#controls button{padding:6px 9px}.symview{flex-wrap:wrap}.symview .sdraw{width:100%}}
+</style></head><body><header><div class="wrap between"><div class="brand"><svg width="35" height="37" viewBox="0 0 38 38" aria-hidden="true" fill="none" stroke-linejoin="round" stroke-width="2.1"><path d="M3 6 19 17 35 6M3 13 19 24 35 13M3 20 19 31 35 20" stroke="#ffa576"/><path d="M13 5 19 9 25 5M6 27 19 36 32 27" stroke="#e8ecda"/></svg><div>Arqueo Patterns <span>Fragmentos</span></div></div><span class="protected">Acceso por enlace</span></div></header><main class="wrap">
+<section id="gate" class="panel"><div class="eyebrow">Arqueo Patterns</div><h1>Registro de fragmentos</h1><p id="message" role="status">Abriendo la colección…</p></section>
+<div id="app" hidden><div class="between top"><div><div class="eyebrow">Moralito &nbsp; / &nbsp; M2 B-C</div><div class="row"><h1 id="title"></h1><span id="kind"></span></div></div><nav id="controls" aria-label="Recorrer o editar"></nav></div>
+<div class="layout"><section class="left" id="left"></section><section id="fields" aria-label="Decoración"></section></div>
+<footer class="between"><div id="status" role="status"></div><div class="row"><button class="subtle" onclick="original()">Ver original</button><button class="quiet" onclick="backupBox()">Exportar</button></div></footer></div>
+</main>
+<dialog id="popup" aria-labelledby="popTitle"><div class="head between"><h2 id="popTitle"></h2><button class="close" aria-label="Cerrar" onclick="closePop()">×</button></div><div id="inside"></div></dialog>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const opt=(x,t,v)=>'<option value="'+esc(x)+'" '+(String(x)===String(v)?'selected':'')+'>'+esc(t)+'</option>';
+const shapes=['','Escudilla','Botella'],firing=['','Oxidante','Reductora','Mixta'],cd={1:'Borde externo',2:'Cuerpo externo',3:'Borde interno',4:'Cuerpo interno',5:'Base',6:'Asa',13:'Cuerpo superior',14:'Asa',15:'Cuerpo externo de la botella',16:'Cuello',17:'Borde',21:'Cuerpo externo de la botella'};
+const catalog={1:'Cruz del sur',2:'Enrejado',3:'Panel pintado',4:'Líneas verticales',5:'Triángulos',6:'Triángulos complejos',7:'Líneas paralelas con triángulos',8:'Chevrones',22:'Opuesto',27:'Acanalado',28:'Impresión dactilar',30:'Peinado',31:'Corrugado',34:'Borde',39:'Nuevo esquema'};
+const syms={1:'d1',2:'d2',3:'d3',4:'d4',5:'d5',6:'d6',7:'c1',8:'c2',9:'c3',10:'c4',11:'c5',12:'c6',13:'pmm2',14:'pma2',15:'pm11',16:'p1m1',17:'p1a1',18:'p112',19:'p111',20:'cm',21:'pm',22:'pg',23:'p1',24:'pmm',25:'cmm',26:'pmg',27:'pgg',28:'p2',29:'p4g',30:'p4',31:'p3m1',32:'p31m',33:'p3',34:'p3',35:'p6m',36:'p6'};
+const techniques=['Incisión','Pintura','Engobe','Acanalado','Modelado','Impresión','Corrugado','Peinado','Pastillaje'];
+const colors={'Rojo':'#aa4435','Ante':'#ddbd8d','Negro':'#302e2d','Blanco':'#f6f4ed','Gris':'#8a8982','Ocre':'#bf843c','Rosado':'#d69387','Castaño':'#865438','Naranja':'#d57432'};
+const codeOf=c=>c===21?'2 · Excel':'CD'+c, internal=c=>[3,4].includes(c),sideOf=c=>internal(c)?'Interior':'Exterior', formatSym=v=>v==='nd'?'Sin determinar':v?syms[v]+' · '+v:'Elegir clase';
+const uid=()=>crypto.randomUUID();
+function blank(c){return {id:uid(),cd:c,face:sideOf(c),sectors:[],sym:'',schemes:[],colors:[],lines:'',three:'',points:'',paint:'',extra:[]}}
+function diagram(){
+ const a=rec(),b=a.shape===2,cur=field(),hot='#c95c37',faint='#e9b998',pot='#eae3d6';
+ function part(c,d){
+  let idx=a.fields.findIndex(f=>f.cd===c || c===15&&f.cd===21),on=cur&&(cur.cd===c||cur.cd===21&&c===15);
+  if(idx<0&&!editing)return '<path d="'+d+'" fill="'+pot+'"/>';const action=idx===-1?'addField('+c+')':'pick('+(on?chosen:idx)+')';
+  return '<g class="maphit" tabindex="0" role="button" aria-label="'+(idx<0?'Agregar ':'Ver ')+esc(cd[c])+'" onclick="'+action+'" onkeydown="if(event.key===&quot;Enter&quot;||event.key===&quot; &quot;){event.preventDefault();this.dispatchEvent(new MouseEvent(&quot;click&quot;))}"><title>'+esc(cd[c])+'</title><path fill="'+(on?hot:idx>=0?faint:pot)+'" d="'+d+'"/></g>';
+ }
+ let art=b?
+ part(14,'M131 80C95 79 85 106 99 138L109 130Q95 93 132 94ZM163 42Q192 25 182 51L171 66 165 58Q184 36 163 51Z')+
+ part(16,'M133 23L165 23C166 45 171 55 169 65Q166 81 174 100Q149 108 125 100Q132 75 129 63Q127 53 133 23Z')+
+ part(17,'M132 25Q126 16 133 14Q148 11 165 14Q173 16 166 25Q149 29 132 25Z')+
+ part(13,'M125 100Q150 107 174 100Q177 118 202 133Q152 145 97 133Q120 118 125 100Z')+
+ part(15,'M97 133Q149 144 202 133C237 154 222 207 174 222Q150 226 125 222C79 207 59 160 97 133Z')+
+ '<path d="M130 20Q148 23 169 20M82 173Q149 184 217 173M132 63Q149 67 167 63" fill="none" opacity=".6" stroke-width="1.3"/>':
+ part(6,'M239 99C274 74 290 117 243 130L245 120Q280 101 239 109Z')+
+ part(4,'M37 79C58 34 242 34 263 79Q177 122 37 79Z')+
+ part(3,'M37 79C58 34 242 34 263 79L255 83C226 49 74 49 45 83Z')+
+ part(5,'M106 184L110 199Q150 207 190 199L194 184Z')+
+ part(2,'M46 107Q151 135 254 107Q234 165 190 191Q150 200 110 191Q67 166 46 107Z')+
+ part(1,'M37 79Q151 105 263 79L254 107Q151 135 46 107Z');
+ let label='';
+ if(cur){let co={1:[73,98,14,116],2:[220,144,253,149],3:[73,64,11,41],4:[194,74,238,33],5:[174,198,241,210],6:[266,105,260,53],13:[169,121,234,110],14:[103,104,25,86],15:[197,175,240,182],16:[156,73,233,66],17:[165,20,223,18]};
+ let [x,y,x2,y2]=co[cur.cd===21?15:cur.cd];
+ label='<g pointer-events="none"><path d="M'+x+' '+y+'L'+(x2+20)+' '+y2+'" fill="none" stroke-width="1.3"/><circle fill="#fff" cx="'+x+'" cy="'+y+'" r="3.6"/><rect x="'+(x2-3)+'" y="'+(y2-12)+'" width="46" height="24" rx="6" fill="#173e3b" stroke="none"/><text x="'+(x2+20)+'" y="'+(y2+4)+'" text-anchor="middle" font-size="12" font-weight="650" fill="white" stroke="none">'+(cur.cd===21?'2':'CD'+cur.cd)+'</text></g>'}
+ return '<figure class="figure"><svg viewBox="0 0 310 240" stroke="#364a43" stroke-width="1.9" stroke-linejoin="round" aria-label="Guía anatómica interactiva de '+shapes[a.shape]+'"><ellipse cx="150" cy="'+(b?226:205)+'" rx="57" ry="5" fill="#9c88692a" stroke="none"/>'+art+label+'</svg><figcaption>Guía anatómica · Tocá un sector</figcaption></figure>';
+}
+function dot(t){return '<span class="dot" aria-hidden="true" style="background:'+(Object.hasOwn(colors,t)?colors[t]:'#d1d3ca')+'"></span>'}
+function pop(title,html,wide=false){$("popup").classList.toggle("wide",wide);$('popTitle').textContent=title;$('inside').innerHTML=html;if(!$('popup').open)$('popup').showModal();$('popup').scrollTop=0}
+function closePop(){$('popup').close()}
+function done(){closePop();render()}
+function buttons(call,caption='Aplicar',extra=''){return '<div class="bottom">'+extra+'<button onclick="closePop()">Cancelar</button><button class="primary" onclick="'+call+'">'+caption+'</button></div>'}
+function editScheme(j=-1){
+ const e=field().schemes[j]||{code:'',label:'',tech:[]};
+ let t=[...new Set([...techniques,...e.tech])];
+ pop((j<0?'Agregar esquema':'Editar E'+e.code)+' · '+codeOf(field().cd),
+ '<label>Número de esquema<input type="number" id="ec" min="1" required step="1" list="existing" placeholder="Ej. 39" value="'+esc(e.code)+'" oninput="$(\'ename\').value=catalog[this.value]||\'\'"></label><datalist id="existing">'+Object.keys(catalog).map(k=>opt(k,catalog[k],'')).join('')+'</datalist><label>Descripción<input id="ename" placeholder="Descripción o variante" value="'+esc(e.label)+'"></label>'+
+ '<h3>Técnicas de este esquema</h3><p>Marcá todas las que correspondan.</p><div class="row">'+t.map(x=>'<label class="chip"><input name="t" type="checkbox" '+(e.tech.includes(x)?'checked':'')+' value="'+esc(x)+'">'+esc(x)+'</label>').join('')+'</div><label>Otra técnica<input id="otherT" placeholder="Opcional"></label>'+
+ buttons('commitScheme('+j+')','Aplicar',j<0?'':'<button class="remove" onclick="removeScheme('+j+')">Quitar</button>'));
+}
+function commitScheme(j){
+ if(!$('ec').reportValidity())return;
+ let code=String(+$('ec').value),label=$('ename').value.trim(),tech=[...document.querySelectorAll('input[name=t]:checked')].map(e=>e.value);
+ const other=$('otherT').value.trim();if(other&&!tech.includes(other))tech.push(other);
+ const e={id:field().schemes[j]?.id||uid(),code,label,tech};
+ if(j<0)field().schemes.push(e);else field().schemes[j]=e;done();
+}
+function removeScheme(j){
+ if(field().colors.some(x=>x.ref===field().schemes[j].id)){pop('Esquema con color','<p>Este esquema tiene usos de color asociados. Revisalos antes de quitarlo.</p>'+buttons('paintBox()','Ver colores'));return}
+ field().schemes.splice(j,1);done()
+}
+function fieldOpts(){
+ const f=field();pop('Opciones · '+codeOf(f.cd),'<label>Cara<select id="face">'+['Exterior','Interior'].map(v=>opt(v,v,f.face)).join('')+'</select></label><label>Sector o sectores decorados<input id="sectors" value="'+esc(f.sectors.join(', '))+'" placeholder="Ej. 3"></label><p>Separá los códigos con una coma si hay más de uno. Los sectores originales de la ficha son «'+esc(rows[n][9])+'».</p>'+buttons('updatePlace()','Aplicar','<button class="remove" onclick="removeField()">Quitar campo</button>'));
+}
+function updatePlace(){field().face=$('face').value;field().sectors=[...new Set($('sectors').value.split(',').map(s=>s.trim()).filter(Boolean))];done()}
+function removeField(){pop('Quitar campo','<p>Se retirará '+esc(cd[field().cd])+' y lo que hayas agregado a esta tarjeta.</p>'+buttons('rec().fields.splice(chosen,1);chosen=0;done()','Quitar'))}
+function addField(initial){
+ const codes=rec().shape===1?[1,2,3,4,5,6]:[13,14,15,16,17];
+ const c=initial||codes.find(j=>!rec().fields.some(f=>f.cd===j))||codes[0];
+ pop('Agregar campo','<p>'+shapes[rec().shape]+' · Fragmento '+n+'</p><label>Campo decorativo<select id="newCD" onchange="$(\'side\').value=sideOf(+this.value)">'+codes.map(x=>opt(x,codeOf(x)+' · '+cd[x],c)).join('')+'</select></label><label>Cara<select id="side">'+['Exterior','Interior'].map(x=>opt(x,x,sideOf(c))).join('')+'</select></label><p>Si repetís un tipo de campo se crea otro registro independiente.</p>'+buttons('newField()','Agregar campo'))
+}
+function newField(){let z=blank(+$('newCD').value);z.face=$('side').value;rec().fields.push(z);chosen=rec().fields.length-1;done();document.querySelector('.field.open')?.scrollIntoView({block:'nearest'})}
+let colorDraft=[];
+function paintBox(){colorDraft=field().colors.map(x=>({...x}));drawColors()}
+function drawColors(){
+ let f=field();
+ pop('Color · '+codeOf(f.cd),'<p>Elegí el color y dónde lo ves. Si corresponde a un esquema, podés indicarlo.</p><div class="soft" style="margin-bottom:10px"><b>'+(new Set(colorDraft.map(o=>o.color.toLocaleLowerCase('es'))).size===1?'1 color distinto':new Set(colorDraft.map(o=>o.color.toLocaleLowerCase('es'))).size+' colores distintos')+' · '+colorDraft.length+(colorDraft.length===1?' uso':' usos')+'</b>'+
+ colorDraft.map((v,i)=>'<div class="colorrow">'+dot(v.color)+'<span>'+esc(v.color)+' · '+esc(v.place)+(v.ref?' · E'+esc(f.schemes.find(t=>t.id===v.ref)?.code):'')+'</span><button class="quiet" aria-label="Quitar uso de color" onclick="colorDraft.splice('+i+',1);drawColors()">×</button></div>').join('')+'</div>'+
+ '<div class="palette">'+Object.keys(colors).map(v=>'<button onclick="$(\'color\').value=\''+v+'\';$(\'place\').focus()">'+dot(v)+v+'</button>').join('')+'</div>'+
+ '<div class="split"><label>Color<input id="color" placeholder="Elegí o escribí" maxlength="80"></label><label>Dónde aparece<input id="place" list="places" placeholder="Ej. engobe" maxlength="90"><datalist id="places">'+['Fondo','Superficie','Engobe','Motivo','Incisiones','Banda','Pasta'].map(x=>opt(x,x,'')).join('')+'</datalist></label></div>'+
+ '<label>Se aplica a<select id="ref">'+opt('','Campo completo','')+f.schemes.map(e=>opt(e.id,'E'+e.code+' · '+e.label,'')).join('')+'</select></label><button class="subtle" onclick="addColor(true)">＋ Otro uso</button><div class="help">Las muestras son orientativas. La cantidad y el código de color del Excel se conservan por cara.</div>'+buttons('if(addColor(false)){field().colors=colorDraft;done()}','Aplicar'));
+}
+function addColor(more){
+ let c=$('color'),p=$('place'),ref=$('ref').value;
+ if(!more&&!c.value.trim()&&!p.value.trim()&&!ref)return true;
+ if(!c.value.trim()||!p.value.trim()){const t=!c.value.trim()?c:p;t.setCustomValidity('Completá este dato.');t.reportValidity();t.setCustomValidity('');return false}
+ let color=c.value.trim(),place=p.value.trim();
+ color=Object.keys(colors).find(x=>x.toLowerCase()===color.toLowerCase())||color;
+ if(!colorDraft.some(x=>x.color===color&&x.place.toLowerCase()===place.toLowerCase()&&x.ref===ref))colorDraft.push({color,place,ref});
+ if(more)drawColors();return true;
+}
+function traitsBox(){
+ const f=field(),binary=(k,t)=>'<label>'+t+'<select id="'+k+'">'+opt('','Sin registrar',f[k])+opt('Sí','Sí',f[k])+opt('No','No',f[k])+'</select></label>';
+ pop('Líneas y rasgos · '+codeOf(f.cd),'<p>Registrá solo lo que observás en este campo.</p><label>Cantidad de líneas<input type="number" id="lines" min="0" step="1" placeholder="Sin registrar" value="'+esc(f.lines)+'"></label>'+binary('three','¿Se agrupan de a tres?')+binary('points','¿Hay puntos incisos?')+binary('paint','¿Hay pintura en las incisiones?')+buttons('setTraits()'))
+}
+function setTraits(){if(!$('lines').reportValidity())return;for(let k of ['lines','three','points','paint'])field()[k]=$(k).value;done()}
+function addExtra(loc,idx=-1){
+ const prev=(loc?field():rec()).extra[idx]||{name:'',value:'',kind:'Texto'};
+ pop('Variable del '+(loc?'campo':'fragmento'),'<p>Se aplica a '+(loc?codeOf(field().cd)+' de la ficha '+n:'todo el fragmento '+n)+'. Guardá la ficha al terminar.</p><label>Nombre<input id="xname" required value="'+esc(prev.name)+'"></label><label>Tipo<select id="xkind" onchange="inputType()">'+['Texto','Número','Sí / No'].map(x=>opt(x,x,prev.kind)).join('')+'</select></label><label>Valor<span id="xval"></span></label>'+buttons('setExtra('+loc+','+idx+')','Aplicar',idx<0?'':'<button class="remove" onclick="'+(loc?'field()':'rec()')+'.extra.splice('+idx+',1);done()">Quitar</button>'));inputType(prev.value)
+}
+function inputType(v=''){let t=$('xkind').value;$('xval').innerHTML=t==='Sí / No'?'<select required id="xvalue">'+opt('','Elegir',v)+opt('Sí','Sí',v)+opt('No','No',v)+'</select>':'<input required id="xvalue" '+(t==='Número'?'type="number" step="any"':'')+' value="'+esc(v)+'">'}
+function setExtra(loc,idx){
+ if(!$('xname').reportValidity()||!$('xvalue').reportValidity())return;
+ let a=(loc?field():rec()).extra;let z={name:$('xname').value.trim(),value:$('xvalue').value.trim(),kind:$('xkind').value};
+ if(idx===-1)a.push(z);else a[idx]=z;done()
+}
+
+let n=30,chosen=0,rows=[],defaults=[],items=[],photos=[],editing=false,draft=null,key,storageId,busy=false;
+const rec=()=>editing?draft:items[n-1],field=()=>rec().fields[chosen],camera=()=>photos[n-1];
+const un64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),textOf=u=>new TextDecoder().decode(u);
+const b64=b=>{let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(s)};
+async function getPack(){const parts=await Promise.all([0,1,2].map(async i=>{const r=await fetch('./muestra'+i+'.bin',{credentials:'omit',referrerPolicy:'no-referrer'});if(!r.ok)throw Error();return r.arrayBuffer()}));return new Uint8Array(await new Blob(parts).arrayBuffer())}
+async function loadBundle(){
+ const token=location.hash.slice(1);
+ if(!/^[\w-]{43}$/.test(token)){$('message').textContent='Esta colección requiere el enlace completo. Abrilo desde el mensaje que recibiste, incluida la parte que sigue a #.';return}
+ let ok=false;
+ try{
+ const bytes=un64(token);
+ const base=await crypto.subtle.importKey('raw',bytes,'AES-GCM',false,['decrypt']);
+ const hk=await crypto.subtle.importKey('raw',bytes,'HKDF',false,['deriveKey']);
+ const b=await getPack();
+ const unsealed=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},base,b.slice(12));
+ ok=true;
+ let source=JSON.parse(await new Response(new Blob([unsealed]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+ rows=source.rows;photos=source.items.map(a=>a.photos);defaults=source.items.map(({photos,...r})=>r);
+ key=await crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:b.slice(0,12),info:new TextEncoder().encode('AP local v1')},hk,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+ storageId='fragmentos-'+defaults[0].id+'-';items=structuredClone(defaults);let problem=false;
+ await Promise.all(items.map(async (it,j)=>{
+  try{
+    const prev=localStorage.getItem(storageId+it.id);if(!prev)return;
+    const data=un64(prev),raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12),additionalData:new TextEncoder().encode(it.id)},key,data.slice(12));
+    const snapshot=JSON.parse(textOf(raw));if(snapshot.id!==it.id)throw Error();items[j]=snapshot;
+  }catch{problem=true}
+ }));
+ $('gate').hidden=true;$('app').hidden=false;
+ go(30);if(problem)pop('Copia local','<p>No se pudieron leer todos los cambios de este navegador. Se muestra la versión original en las fichas afectadas.</p>')
+ }catch(e){$('message').textContent=ok?'Usá una versión reciente de Edge, Chrome, Firefox o Safari para abrir esta colección.':(e.name==='OperationError'?'No se pudo abrir con este enlace. Revisá que esté completo, incluida la parte después de #.':'No se pudo cargar la colección. Revisá la conexión y volvé a abrir el enlace.');}
+}
+function go(i){if(editing||i<1||i>items.length)return;closePop();n=i;chosen=0;render();window.scrollTo(0,0)}
+function pick(k){chosen=k;render()}
+function startEd(){draft=structuredClone(rec());editing=true;render()}
+function discard(){if(busy)return;editing=false;draft=null;chosen=Math.max(0,Math.min(chosen,rec().fields.length-1));render()}
+async function keep(){
+ if(!editing||busy)return;busy=true;
+ try{
+ const d=structuredClone(draft);d.changed=new Date().toISOString();
+ for(const f of d.fields){f.fragmentId=d.id;for(const e of f.schemes)e.fieldId=f.id}
+ const iv=crypto.getRandomValues(new Uint8Array(12));
+ const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:new TextEncoder().encode(d.id)},key,new TextEncoder().encode(JSON.stringify(d)));
+ const out=new Uint8Array(12+ct.byteLength);out.set(iv);out.set(new Uint8Array(ct),12);
+ localStorage.setItem(storageId+d.id,b64(out));items[n-1]=d;busy=false;discard()
+ }catch{busy=false;pop('No se pudo guardar','<p>El navegador no permitió guardar la copia. Tu edición sigue abierta. Habilitá el almacenamiento de este sitio y volvé a intentarlo.</p>')}
+}
+const zoomIcon='<svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="9" r="6.5"/><path d="M14 14l6 6M9 6v6M6 9h6"/></svg>';
+const pencil='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m4 12 9-9 4 4-9 9-5 1zM11 5l4 4"/></svg>';
+const gridIcon='<svg viewBox="0 0 22 22" stroke="currentColor" fill="none" stroke-width="1.8"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="13" y="3" width="6" height="6" rx="1"/><rect x="3" y="13" width="6" height="6" rx="1"/><rect x="13" y="13" width="6" height="6" rx="1"/></svg>';
+const namesTech=['','Incisión','Incisión y pintura','Pintura o engobe monocromo','Pintura bicolor','Modelado','Impresión','Acanalado','Corrugado','Pastillaje','Pintura tricolor','Peinado'];
+const symWord={13:'Reflexión vertical y horizontal',15:'Reflexión vertical',26:'Reflexión, deslizamiento y giro de 180°'};
+function symDiagram(v){
+ if(!symWord[v])return '';
+ const glyph='<path d="M0 0h12v4H5v8H0Z" fill="#234c46"/><circle cx="10" cy="10" r="1.7" fill="#b84d2a"/>';
+ let s='';const place=(x,y,a,b)=>s+='<g transform="translate('+x+' '+y+') scale('+a+' '+b+')">'+glyph+'</g>';
+ const line=(x,y,u,w)=>s+='<path d="M'+x+' '+y+'L'+u+' '+w+'" stroke="#ae5530" stroke-width="1.1" stroke-dasharray="3 3"/>';
+ for(let i=0;i<4;i++){
+  const x=27+48*i;line(x,3,x,55);
+  if(v==15){place(x-4,20,-1.5,1.5);place(x+4,20,1.5,1.5)}
+  if(v==13){place(x-4,25,-1.25,-1.25);place(x+4,25,1.25,-1.25);place(x-4,33,-1.25,1.25);place(x+4,33,1.25,1.25)}
+  if(v==26){place(x-4,8,-1.2,1.2);place(x+4,8,1.2,1.2);place(x+20,50,-1.2,-1.2);place(x+28,50,1.2,-1.2);if(!i)place(7,50,1.2,-1.2)}
+ }
+ if(v==13)line(4,29,194,29);
+ return '<svg viewBox="0 0 198 58" role="img" aria-label="'+esc(syms[v])+' · '+esc(symWord[v])+'">'+s+'</svg>';
+}
+function symBox(v){pop('Clase '+v+' · '+syms[v],'<div class="bigSym">'+symDiagram(v)+'</div><h3>'+esc(symWord[v])+'</h3><p>Las líneas punteadas marcan ejes de reflexión. El motivo de ejemplo permite comparar las orientaciones.</p>')}
+function symView(v,caption='Simetría',edit=false){
+ return '<div class="symview"><div><div class="caption">'+esc(caption)+'</div>'+(edit?'<select aria-label="Simetría" onchange="field().sym=this.value;render()">'+opt('','Sin registrar',v)+opt('nd','Sin determinar',v)+Object.entries(syms).map(([j,s])=>opt(j,s+' · '+j,v)).join('')+'</select>':'<strong>'+(v?esc(formatSym(v)):'Sin registrar')+'</strong>')+(symWord[v]?'<small>'+esc(symWord[v])+'</small>':'')+'</div>'+(symWord[v]?'<button class="sdraw" aria-label="Ampliar diagrama de simetría" onclick="symBox('+Number(v)+')">'+symDiagram(v)+'</button>':'')+'</div>'
+}
+function gallery(){pop('Fragmentos · M2 B-C','<p>Elegí una foto para abrir la ficha.</p><div class="thumbgrid">'+items.map((a,i)=>'<button class="'+(i+1===n?'active':'')+'" onclick="go('+(i+1)+')"><img alt="" src="'+photos[i][0].src+'"><b>'+a.original+'</b><small>'+shapes[a.shape]+'</small></button>').join('')+'</div>',true)}
+let spin=0,level=1,viewer=0;
+function bigPhoto(i){
+ viewer=i;spin=0;level=1;
+ pop('Fragmento '+n+' · Foto '+(i+1)+' de '+camera().length,'<div id="photoPan" class="pan"><div id="bigFrame" style="position:relative;flex-shrink:0;margin:auto"><img style="position:absolute;left:50%;top:50%;max-width:none;max-height:none" id="big" alt="Fotografía del fragmento '+n+'" src="'+camera()[i].src+'" onload="resizePhoto()"></div></div><div class="between" style="margin-top:12px"><div class="row"><button class="quiet" onclick="spin=(spin+90)%360;resizePhoto()">Girar</button><button class="quiet" onclick="level=Math.max(1,level-.5);resizePhoto()" aria-label="Reducir">−</button><button class="quiet" onclick="level=Math.min(4,level+.5);resizePhoto()" aria-label="Ampliar">＋</button></div>'+(camera().length===2?'<button class="quiet" onclick="bigPhoto(1-viewer)">Otra vista</button>':'')+'</div><p class="help">'+esc(camera()[i].file)+' · Hoja M2 B-C · Fila '+(n+1)+'</p>',true)
+}
+function resizePhoto(){
+ const img=$('big');if(!img||!img.naturalWidth)return;
+ const flip=spin%180!==0,w=img.naturalWidth,h=img.naturalHeight,p=$('photoPan'),k=Math.min(p.clientWidth/(flip?h:w),innerHeight*.63/(flip?w:h))*level;
+ $('bigFrame').style.width=(flip?h:w)*k+'px';$('bigFrame').style.height=(flip?w:h)*k+'px';img.style.width=w*k+'px';img.style.height=h*k+'px';img.style.transform='translate(-50%,-50%) rotate('+spin+'deg)';
+ p.scrollTop=(p.scrollHeight-p.clientHeight)/2;p.scrollLeft=(p.scrollWidth-p.clientWidth)/2
+}
+const hasPlate=c=>Number(c)>=1&&Number(c)<=37;
+const fileOf=c=>'../../assets/esquemas/e'+Number(c)+'.svg';
+const crops={1:[258,115,132,16,85,80],2:[258,115,87,14,165,92],3:[258,115,65,18,190,93],4:[290,115,68,9,128,104],5:[307,64,79,11,183,49],6:[181,115,31,12,145,96],7:[276,115,77,1,190,82],8:[307,63,111,12,141,37],22:[306,46,56,3,246,40],27:[237,115,74,3,74,108],34:[307,114,95,11,164,90]};
+function plate(j){
+ let e=field().schemes[j];if(!hasPlate(e.code)){bigPhoto(0);return}
+ pop('E'+e.code+' · '+(e.label||'Esquema'),'<img class="board" alt="Esquema E'+esc(e.code)+'" src="'+fileOf(e.code)+'"><p class="help">Dibujo de referencia del catálogo de Arqueo Patterns. La variante observada figura en la ficha.</p>',true)
+}
+function showMotif(e,j){
+ let exists=hasPlate(e.code),img='<img alt="" class="'+(exists?'':'detail')+'" src="'+(exists?fileOf(e.code):camera()[0].src)+'">';
+ if(exists&&crops[e.code]){let [w,h,x,y,a,b]=crops[e.code];img='<svg aria-hidden="true" style="display:block;overflow:hidden;max-width:100%;height:auto;max-height:72px;align-self:center;aspect-ratio:'+a+'/'+b+'" width="'+(72*a/b)+'" viewBox="'+[x,y,a,b].join(' ')+'"><image width="'+w+'" height="'+h+'" href="'+fileOf(e.code)+'" preserveAspectRatio="none"/></svg>'}
+ return '<button class="motif" onclick="plate('+j+')" aria-label="'+(exists?'Ampliar esquema E':'Ver foto para E')+esc(e.code)+'"><span class="pic">'+img+'</span><span class="motifname"><span class="eid">E'+esc(e.code)+'</span>'+esc(e.label||'Esquema')+'</span>'+(!exists?'<small>Foto de la pieza · Sin lámina</small>':'')+(e.tech.length?'<small>'+esc(e.tech.join(' + '))+'</small>':'')+'</button>'
+}
+
+
+function input(label,id,val){return '<label>'+label+'<input id="'+id+'" value="'+esc(val)+'"></label>'}
+function editBase(){
+ const a=rec();pop('Datos del fragmento','<div class="split"><label>Forma<select id="pieceType">'+[1,2].map(k=>opt(k,shapes[k],a.shape)).join('')+'</select></label><label>Cocción<select id="fire">'+[1,2,3].map(k=>opt(k,firing[k],a.fire)).join('')+'</select></label></div><div class="split">'+input('Sigla','sigla',a.sigla)+input('Grosor','thick',a.thick)+input('Sector de origen','area',a.area)+input('Grupo','group',a.group)+'</div><p>Si cambiás la forma se conservan los campos hasta que los revises.</p>'+buttons('applyBase()'))
+}
+function applyBase(){let a=rec();a.shape=+$('pieceType').value;for(let k of ['fire','sigla','thick','area','group'])a[k]=$(k).value;done()}
+function original(){
+ let r=rows[n],a=defaults[n-1];
+ pop('Excel · M2 B-C · '+n,'<p>Fila '+(n+1)+' de la planilla original.</p>'+(a.originalChange?'<div class="tip">'+esc(a.originalChange)+'</div>':'')+'<dl>'+rows[0].map((h,k)=>k===26?'':'<dt>'+(k>=26?'A':'')+String.fromCharCode(65+k%26)+' · '+esc(h)+'</dt><dd>'+(k===1?camera().map(p=>esc(p.file)+' · Objeto de Excel '+esc(p.origin)).join('<br>'):r[k]===''?'<i class="muted">Celda vacía</i>':esc(r[k]))+'</dd>').join('')+'</dl>')
+}
+function extras(obj,loc){
+ return obj.extra.map((x,j)=>editing?'<button class="subtle" onclick="addExtra('+loc+','+j+')">'+esc(x.name)+' · '+esc(x.value)+'</button>':'<p class="extras"><b>'+esc(x.name)+'</b> &nbsp; '+esc(x.value)+'</p>').join('')
+}
+function showLeft(a){
+ const m=(label,value)=>'<div><small>'+label+'</small><b>'+esc(value)+'</b></div>';
+ $('left').innerHTML='<section class="panel photoPanel"><div class="photostage">'+camera().map((p,i)=>'<button class="photo" onclick="bigPhoto('+i+')" aria-label="Ampliar fotografía '+(i+1)+'"><img alt="Fragmento '+n+' · Vista '+(i+1)+'" src="'+p.src+'"><span class="zoom">'+zoomIcon+' '+(camera().length===1?'Ampliar':'Foto '+(i+1))+'</span></button>').join('')+'</div><div class="metaBox"><div class="between"><h2>'+esc(shapes[a.shape])+'</h2>'+(editing?'<button class="subtle" onclick="editBase()">Editar forma y datos</button>':'<small>'+esc(a.area)+'</small>')+'</div><div class="meta">'+m('Sigla',a.sigla)+m('Cocción',firing[a.fire])+m('Grosor',a.thick)+'</div>'+extras(a,0)+(editing?'<button class="subtle" onclick="addExtra(0)">+ Variable del fragmento</button>':'')+'</div></section>'+
+ (editing||a.observation?'<div class="panel notes"><div class="caption">Observaciones</div>'+(editing?'<textarea rows="5" style="width:100%;margin-top:10px" aria-label="Observaciones" oninput="rec().observation=this.value">'+esc(a.observation)+'</textarea>':'<p class="note">'+esc(a.observation)+'</p>')+'</div>':'')
+}
+function facts(f){
+ let bits=[f.lines!==''?f.lines+' líneas':'',f.three==='Sí'?'Grupos de tres líneas':'',f.points==='Sí'?'Puntos incisos':'',f.paint==='Sí'?'Pintura en incisiones':''].filter(Boolean).map(s=>'<span>'+esc(s)+'</span>');
+ for(let x of f.colors){let e=f.schemes.find(t=>t.id===x.ref);bits.push('<span>'+dot(x.color)+esc(x.color)+' · '+esc(x.place)+(e?' · E'+esc(e.code):'')+'</span>')}
+ return (bits.length?'<div class="subfacts">'+bits.join('')+'</div>':'')+extras(f,1)
+}
+function renderCurrent(f){
+ let output='<div class="paintbody"><div class="between"><span class="caption">'+(f.schemes.length===1?'Esquema':'Esquemas')+'</span>'+(editing?'<button class="subtle" onclick="editScheme()">+ Esquema</button>':'<small>Referencia visual</small>')+'</div>';
+ if(f.schemes.length)output+='<div class="thumbnails">'+f.schemes.map(showMotif).join('')+'</div>';else output+='<div class="help">'+esc(f.desc||'Sin esquema asignado al campo')+'</div>';
+ if(editing)output+=f.schemes.map((e,i)=>'<button class="scheme" onclick="editScheme('+i+')"><span class="eid">E'+esc(e.code)+'</span><span>'+esc(e.tech.join(' + ')||'Asignar técnica')+'</span>'+pencil+'</button>').join('');
+ output+=symView(f.sym,'Simetría',editing)+facts(f);
+ if(editing)output+='<div class="edblock bar"><button onclick="paintBox()">Colores'+pencil+'</button><button onclick="traitsBox()">Líneas y rasgos'+pencil+'</button><button onclick="fieldOpts()">Ubicación'+pencil+'</button><button onclick="addExtra(1)">+ Otra variable</button></div>';
+ return output+'</div>'
+}
+function surfaceInfo(a){
+ const r=rows[n],original=defaults[n-1],lines=[];
+ for(let j=0;j<2;j++){
+ let side=j?'Interior':'Exterior',same=original.fields.filter(t=>t.face===side),extra=[];
+ if(r[10+j]&&r[10+j]!=='0')extra.push(namesTech[r[10+j]]||esc(r[10+j]));
+ if(same.length>1&&Number(r[18+j])>0)extra.push(esc(r[18+j])+' líneas');
+ if(extra.length)lines.push('<p><b>'+side+'</b> &nbsp; '+extra.join(' · ')+'</p>');
+ if(same.length>1&&Number(a.surfaceSym[j])>0)lines.push(symView(a.surfaceSym[j],'Simetría de la cara '+side.toLowerCase()))
+ }
+ if(original.fields.length>1){
+ let misc=[];if(r[22].startsWith('1'))misc.push('Puntos incisos');if(r[23].startsWith('1'))misc.push('Pintura en incisiones');
+ if(misc.length)lines.push('<p>'+misc.join(' · ')+'</p>')
+ }
+ return '<div class="mapbox">'+diagram()+'<div><div class="caption">Registro del fragmento</div>'+lines.join('')+'</div></div>'
+}
+function render(){
+ let a=rec();
+ $('title').textContent='Fragmento '+a.original;$('kind').textContent=shapes[a.shape];
+ $('controls').innerHTML=editing?'<button onclick="discard()">Cancelar</button><button class="primary" onclick="keep()">Guardar ficha</button>':'<button class="navi" aria-label="Anterior" onclick="go(n-1)" '+(n===1?'disabled':'')+'>‹</button><button onclick="gallery()" aria-label="Ver los 30 fragmentos">'+gridIcon+n+' de '+items.length+'</button><button class="navi" aria-label="Siguiente" onclick="go(n+1)" '+(n===items.length?'disabled':'')+'>›</button><button class="primary" onclick="startEd()">'+pencil+'Editar</button>';
+ showLeft(a);
+ $('fields').innerHTML='<div class="between sidehead"><h2>Decoración <span class="count">· '+a.fields.length+(a.fields.length===1?' campo':' campos')+'</span></h2>'+(editing?'<button class="primary" onclick="addField()">+ Campo</button>':'')+'</div>'+
+ a.fields.map((f,i)=>{
+   let active=i===chosen,label=active?(f.sectors.length?(f.sectors.length>1?'Sectores ':'Sector ')+f.sectors.join(', '):''):[f.schemes.map(e=>'E'+e.code).join(' · '),f.sym?formatSym(f.sym):''].filter(Boolean).join(' / ');
+   return '<article class="field '+(active?'open':'')+'"><button class="fieldtop" aria-expanded="'+active+'" onclick="pick('+i+')"><span class="code">'+codeOf(f.cd)+'</span><span class="ftitle"><strong>'+esc(cd[f.cd])+'</strong>'+(label?'<small>'+esc(label)+'</small>':'')+'</span><span class="side '+(f.face==='Interior'?'in':'')+'">'+f.face+'</span><span class="chev"></span></button>'+(active?renderCurrent(f):'')+'</article>'
+ }).join('')+surfaceInfo(a)+((a.note&&[14,21].includes(n))?'<div class="soft">'+esc(a.note)+'</div>':'');
+ $('status').textContent=editing?'Edición local · Guardá los cambios antes de pasar a otra ficha.':a.changed?'Guardado en este navegador · '+new Date(a.changed).toLocaleString('es-AR'):'Los cambios se guardan en este navegador.';
+}
+function backupBox(){
+ pop('Exportar el registro','<p>La copia descargada incluye tus cambios guardados y los datos originales. Guardala en un lugar privado porque se descarga sin cifrar.</p>'+(editing?'<p>Guardá la ficha antes de exportar.</p>':'<div class="row"><button class="primary" onclick="backup()">JSON con fotos</button><button onclick="csv()">CSV por campo</button></div>'))
+}
+function download(name,txt,mime){let url=URL.createObjectURL(new Blob([txt],{type:mime}));let a=document.createElement('a');a.download=name;a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);closePop()}
+function backup(){download('M2BC_Registro.json',JSON.stringify({hoja:'M2 B-C',originales:rows,fragmentos:items,fotos:photos.flat(),campos:cd,simetrias:syms},null,2),'application/json')}
+function csv(){
+ const data=[['Numero','Sigla','Forma','ID_fragmento','ID_campo','Campo','Cara','Sectores','Esquemas_y_tecnicas','Simetria','Lineas','Tres_lineas','Puntos_incisos','Pintura_en_incisiones','Colores','Observaciones','Fotos']];
+ items.forEach((a,j)=>{for(let f of a.fields.length?a.fields:[null])data.push([a.original,a.sigla,shapes[a.shape],a.id,f?.id,f?codeOf(f.cd)+' '+cd[f.cd]:'',f?.face,f?.sectors.join(' / '),f?.schemes.map(e=>'E'+e.code+' '+e.label+' ['+e.tech.join(' + ')+']').join(' | '),f?.sym?formatSym(f.sym):'',f?.lines,f?.three,f?.points,f?.paint,f?.colors.map(c=>c.color+' '+c.place).join(' | '),a.observation,photos[j].map(p=>p.file).join(' | ')])});
+ const quote=v=>{let s=String(v??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'};
+ download('M2BC_Campos.csv','\ufeff'+data.map(row=>row.map(quote).join(';')).join('\r\n'),'text/csv;charset=utf-8')
+}
+window.addEventListener('resize',resizePhoto);
+window.addEventListener('keydown',event=>{if($('popup').open||editing||!items.length||event.altKey||event.ctrlKey||event.metaKey)return;if(event.key==='ArrowRight')go(n+1);if(event.key==='ArrowLeft')go(n-1)});
+window.addEventListener('beforeunload',e=>{if(editing){e.preventDefault();e.returnValue=''}});
+loadBundle();
+
+</script></body></html>
