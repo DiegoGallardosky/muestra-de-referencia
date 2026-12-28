@@ -140,7 +140,7 @@ function formPanel(){return formPicker()+'<div class="line"></div><h3>Procedenci
 const faceList=['Borde / labio','Cuello','Cuello inferior','Cuerpo','Cuerpo superior','Cuerpo inferior','Base','Asa','Hornillo','Rama','Indeterminado']
 function fieldPanel(){
  let x=current(),f=x.form||''
- return formPicker()+'<div class="line"></div><div class="row"><h2 class="grow">¿Dónde está la decoración?</h2><span class="pill">'+x.fields.length+' campos</span></div>'+
+ return formPicker()+'<div class="line"></div><div class="row"><h2 class="grow">¿Dónde está la decoración?</h2><span class="pill">'+x.fields.length+(x.fields.length===1?' campo':' campos')+'</span></div>'+
  (atlas.some(a=>a[0]===f)?'<small>Tocá el sector resaltado para agregarlo. El primer código es el del diccionario y el segundo, el de Arqueo Patterns.</small><div class="tiles">'+atlas.map(([a,b,d,p],i)=>a!==f?'':btn('field',shape(i)+esc(b)+'<small>'+(d||'—')+' / AP '+(p||'—')+'</small>','tile '+(x.fields.some(c=>c.atlas===i)?'selected':''),i)).join('')+'</div>':'')+
  '<div class="row">'+btn('field','＋ Campo sin código','small','manual')+'<small>Para una ubicación parcial o incierta</small></div>'+
  x.fields.map((c,i)=>{
@@ -169,7 +169,7 @@ function review(){
  if(x.designs.some(d=>!Object.keys(d.links).length))warnings.push('Hay diseños sin campo asociado.')
  if(x.fields.some(c=>c.form&&c.form!==x.form))warnings.push('La forma de algún campo difiere de la hipótesis actual.')
  if(photos(id).some(n=>B.pics[n][6]==='Difieren'&&!['Confirmada','Descartada'].includes(x.pics[B.pics[n][0]])))warnings.push('Quedan fotos por cotejar.')
- return '<h2>Lectura del fragmento</h2><div class="box stack"><b>'+esc(x.form||'Forma pendiente')+' · '+x.fields.length+' campos · '+x.designs.length+' diseños</b>'+
+ return '<h2>Lectura del fragmento</h2><div class="box stack"><b>'+esc(x.form||'Forma pendiente')+' · '+x.fields.length+(x.fields.length===1?' campo':' campos')+' · '+x.designs.length+(x.designs.length===1?' diseño':' diseños')+'</b>'+
  x.fields.map(c=>'<div>'+esc(c.id+' · '+c.sector+' · '+c.face+' · '+c.certainty)+'<br><small>'+esc(c.limit)+'</small></div>').join('')+
  x.designs.map(d=>'<div>'+esc(d.id+' · '+d.scheme+' · '+d.tech)+'<br><small>'+esc(Object.entries(d.links).map(a=>a.join(' · ')).join(' / '))+'</small></div>').join('')+'</div>'+
  (warnings.length?'<div class="warning">'+warnings.join('<br>')+'</div>':'')+binding('Referente de Arqueo Patterns','ref',x.ref,null,'placeholder="MR-P0000 o MR-C0000"')+'<a href="'+AP+'#muestra" target="_blank" rel="noopener">Consultar la muestra de referencia ↗</a>'+
