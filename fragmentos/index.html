@@ -41,13 +41,17 @@ dialog{border:0;color:inherit;border-radius:16px;width:min(740px,95vw);max-heigh
 @media(min-width:1450px){.tile svg{height:110px}.tiles{grid-template-columns:repeat(auto-fit,minmax(125px,1fr))}}
 @media(max-width:940px){.workspace{grid-template-columns:minmax(260px,.8fr) minmax(375px,1.2fr);gap:12px}.toolbar{grid-template-columns:1fr 1fr}.tabs b{display:none}section{padding:13px}header small.hint{display:none}}
 @media(max-width:765px){.workspace{grid-template-columns:1fr}aside{position:static}.stage{height:245px}.brand b{font-size:18px}.brand{margin-right:auto}header .grow{display:none}header{gap:7px;min-height:0}.primary,button,.pick{font-size:13px;padding:9px}.toolbar>*{min-width:0}.counter{width:100%}h1{font-size:27px}main{padding-bottom:135px}footer{gap:5px;justify-content:center}#saved{width:100%;text-align:center}footer .grow{display:none}.tabs{position:sticky;top:0;z-index:1}.tabs button{font-size:12px}.pair{gap:7px}#flash{bottom:119px}.tag{letter-spacing:1px}.tile svg{height:76px}.row select{max-width:100%}.tiles{grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}}
+
+.simple header{min-height:54px;padding-block:6px}.simple main{padding-top:12px}.simple .toolbar{margin:10px 0;grid-template-columns:1fr 1fr 1fr}.simple [data-a=pending],.simple #left .pad+.pad,.simple header .hint{display:none}
+.simple .stage{height:clamp(215px,36vh,420px)}.simple .pad{padding:9px 12px}.simple .thumb img{height:34px}.simple .thumb{min-width:67px}.simple .thumbs{margin-bottom:5px}.simple .warning{padding:5px 8px;margin:5px 0;font-size:12px}.simple .spaced{margin:6px 0 0}.simple h1{font-size:26px}.simple #panel{gap:10px;padding:16px}.simple textarea{min-height:56px}.simple footer{min-height:56px;padding-block:7px}.qrow{display:grid;grid-template-columns:90px 1fr;align-items:center;gap:7px}.qrow .chips button,.qrow>button{border-radius:8px;padding:9px 12px}.qrow .chips button[data-a=remove]{background:#eaf3ef;color:#164e40;border-color:#c2dace}.origin{background:#f7f5ef;padding:9px 12px;border-radius:9px;font-size:13px;max-height:110px;overflow:auto}.simple .chips{align-items:center}.simple .row .ghost{padding:4px}
+@media(max-width:765px){.simple .toolbar{grid-template-columns:1fr 1fr}.simple #search{grid-column:1/-1}.simple .stage{height:205px}.simple .counter{width:100%}.simple header .brand{width:100%}.simple .qrow{grid-template-columns:74px 1fr}.simple header{justify-content:center}.simple #panel{padding:12px}}
 </style></head>
 <body>
 <header><a class="brand" target="_blank" rel="noopener" href="https://diegogallardosky.github.io/muestra-de-referencia/#muestra"><svg width="41" height="44" viewBox="0 0 42 42" fill="none" stroke="#a43b1c" stroke-width="2.4"><path d="M5 3h32v9h-3v7h4v8L27 39H14L4 28v-9h4v-7H5zM6 9h30M6 22l9 9 13-13 9 9M9 16l6 6 9-9M8 20l7 7 13-13 7 7"/></svg><div><b>Arqueo Patterns</b><small>FRAGMENTOS</small></div></a><span class="grow"></span><small class="hint">Datos en este navegador</small><button data-a="open">Abrir base</button><button data-a="new">＋ Ficha</button><button data-a="export" class="primary">↓ Exportar</button></header>
 <main><div id="notice"></div><div class="row"><div class="grow"><div class="tag" id="collection">Cuaderno de registro</div><h1 id="title">Fragmentos</h1></div><div class="counter" id="progress"></div></div>
 <div class="toolbar"><input id="search" type="search" placeholder="Buscar por ID, sigla, esquema…" aria-label="Buscar fragmentos"><select id="filter" aria-label="Filtrar fichas"></select><select id="jump" aria-label="Elegir ficha"></select><button data-a="pending">Próxima pendiente →</button></div>
 <div id="work">Abriendo el cuaderno…</div></main>
-<footer><small id="saved" role="status">Almacenamiento local</small><span class="grow"></span><button id="prev" data-a="prev" title="Alt + ←">← Atrás</button><button id="next" data-a="next" title="Alt + →">Siguiente →</button><button id="done" class="primary hot" data-a="done" title="Ctrl + Intro">✓ Revisar y seguir</button></footer>
+<footer><small id="saved" role="status">Almacenamiento local</small><span class="grow"></span><button id="prev" data-a="prev" title="Alt + ←">← Atrás</button><button id="next" data-a="next" title="Alt + →">Siguiente →</button><button id="done" class="primary hot" data-a="done" title="Ctrl + Intro">✓ Lista y siguiente</button></footer>
 <dialog id="dialog"><div class="row"><h2 id="dt" class="grow"></h2><button data-a="close" aria-label="Cerrar">✕</button></div><div id="dialogbody" class="stack"></div></dialog><div id="flash" role="status"></div>
 <script type="application/json" id="initial">null</script>
 <script>
@@ -73,8 +77,9 @@ function save(full=false){
  if(full)s.put(B,'source');s.put(ed,'edits');s.put(id,'last')
  }catch{failed=true;feedback()}
 }
-function edit(){if(!ed[id])ed[id]=empty();let x=ed[id];if(x.status!=='Con dudas')x.status='En curso';x.updated=new Date().toISOString();if($('state'))$('state').value=x.status;return x}
+function edit(){if(!ed[id])ed[id]=empty();let x=ed[id];if(x.status!=='Con dudas')x.status='En curso';x.updated=new Date().toISOString();if($('state'))$('state').value=x.status;if(simple&&document.querySelector('#panel .pill'))document.querySelector('#panel .pill').textContent=x.status;return x}
 function replaceBook(payload){
+ simple=true;
  B=payload.base;ed=payload.edits||{};id=own(B.records,payload.last)?payload.last:keys()[0];photo=0;undo=null;tab=B.demo?1:0
  $('search').value='';$('filter').innerHTML=opts(['Todas las fichas',...states,'Fotos por cotejar','Sin foto',...new Set(keys().map(k=>k.split('-')[0]))],'Todas las fichas')
  $('filter').value='Todas las fichas'
@@ -176,14 +181,37 @@ function review(){
  binding('Notas de revisión','note',x.note,'text')+
  '<details><summary>Ver las modificaciones de la planilla ('+Object.keys(x.v).length+')</summary>'+Object.entries(x.v).map(([l,v])=>'<p class="wrap">'+esc(getCols(id)[l][0])+' · '+esc(B.records[id].v[l]??'vacío')+' → '+esc(v??'vacío')+'</p>').join('')+'</details>'+btn('doubt','Dejar con dudas y avanzar')+'<small>La revisión es manual. Un sector indeterminado puede quedar abierto. Contá los diseños por su identificador, incluso si atraviesan varios campos.</small>'
 }
+var simple=true
+function quick(){
+ const x=current(),rec=B.records[id],f=x.form,ids=photos(id),prev=['ea','eb','ec','ia','ib','ic'].map(k=>[k,by(id,k)]).filter(([k,v])=>v!=null&&String(v).trim()&&!/^0$/.test(String(v).trim()))
+ const chip=(k,i,t)=>btn('remove',esc(t)+' ×','small',k+'.'+i)
+ let linked=x.designs.some(d=>!Object.keys(d.links).length)
+ return '<div class="workspace"><aside id="left">'+imagePanel()+'</aside><section class="stack" id="panel">'+
+ '<div class="row"><h2 class="grow">Clasificación</h2><span class="pill">'+esc(x.status)+'</span></div>'+
+ '<div class="origin wrap"><small>En la planilla</small><br>'+esc([by(id,'sigla'),by(id,'campo'),...prev.map(([k,v])=>(k[0]==="e"?"Ext. ":"Int. ")+v)].filter(Boolean).join(' · ')||'Sin clasificación')+(by(id,'notas')?'<br>'+esc(by(id,'notas')):'')+'</div>'+
+ '<div class="qrow"><b>Forma</b>'+btn('forms',esc(f||'Elegir forma')+' ⌄','left')+'</div>'+
+ '<div class="qrow"><b>Sector</b><div class="chips">'+x.fields.map((c,i)=>chip('fields',i,c.sector+(c.face!=='Sin determinar'&&!c.sector.toLowerCase().includes(c.face.toLowerCase().slice(0,5))?' · '+c.face:''))).join('')+btn('sectors',x.fields.length?'＋ Otro sector':'Elegir sector')+'</div></div>'+
+ '<div class="qrow"><b>Esquema</b><div class="chips">'+x.designs.map((d,i)=>chip('designs',i,[d.scheme,catalog.find(a=>a[0]===d.scheme)?.[1]].filter(Boolean).join(' · ')||d.id)).join('')+btn('gallery',x.designs.length?'＋ Otro esquema':'Elegir esquema')+'</div></div>'+
+ (x.designs.length&&x.fields.length?x.designs.map((d,i)=>'<div class="chips"><small>'+esc(d.id+' · '+d.scheme)+' en</small>'+x.fields.map((c,j)=>btn('link',esc(c.id+' '+c.sector)+(d.links[c.id]?' ✓':''),d.links[c.id]?'selected':'',i+':'+j)).join('')+'</div>').join(''):'')+
+ (linked?'<small>Hay esquemas sin sector vinculado.</small>':'')+
+ binding('Nota de revisión','note',x.note,'text','placeholder="Anotá lo que te llamó la atención…" rows="2"')+
+ '<div class="row">'+btn('full','Más datos y técnicas','ghost')+'<span class="grow"></span>'+btn('doubt','Dejar con dudas','small')+'</div></section></div>'
+}
+function sectorDialog(){
+ let f=current().form
+ let tiles=atlas.map(([a,b,d,p],i)=>a===f?btn('field',shape(i)+esc(b)+'<small>'+esc(d||'Sin código')+'</small>','tile',i):'').join('')
+ modal('¿Dónde está la decoración?',(tiles?'<div class="tiles">'+tiles+'</div>':'')+'<div class="chips">'+faceList.map(s=>btn('generic',esc(s),'',s)).join('')+'</div><small>Los sectores escritos sin dibujo se guardan sin asignar un código.</small>')
+}
 function render(){
+ document.body.classList.toggle('simple',simple)
  counts();$('jump').value=id
  for(let a of ['prev','next','done'])$(a).disabled=!id
  $('collection').textContent=B.demo?'Taller de prueba':B.source?.endsWith('.xlsx')?'Moralito · Registro de campo':B.source||'Cuaderno de campo'
  $('title').textContent=id?'Fragmento '+id:'Sin coincidencias'
  if(!id){$('work').innerHTML=btn('reset','Limpiar búsqueda');return}
  $('prev').disabled=list.indexOf(id)<=0;$('next').disabled=list.indexOf(id)===list.length-1
- $('work').innerHTML='<div class="workspace"><aside id="left">'+imagePanel()+'</aside><div style="min-width:0"><div class="tabs">'+tabs.map((t,i)=>btn('tab','<b>0'+(i+1)+'</b>'+t,tab===i?'active':'',i)).join('')+'</div><section class="stack fade" id="panel"><div class="row"><span class="tag grow">Paso '+(tab+1)+' de 4</span><select aria-label="Estado" id="state">'+opts(states,current().status)+'</select></div>'+[formPanel,fieldPanel,designPanel,review][tab]()+'<div class="row">'+(tab?btn('tab','← '+tabs[tab-1],'ghost',tab-1):'')+'<span class="grow"></span>'+(tab<3?btn('tab',tabs[tab+1]+' →','primary',tab+1):btn('done','✓ Marcar revisada','primary'))+'</div></section></div></div>'
+ if(simple){$('work').innerHTML=quick();return}
+ $('work').innerHTML=btn('simple','← Volver a la ficha simple','ghost')+'<div class="workspace"><aside id="left">'+imagePanel()+'</aside><div style="min-width:0"><div class="tabs">'+tabs.map((t,i)=>btn('tab','<b>0'+(i+1)+'</b>'+t,tab===i?'active':'',i)).join('')+'</div><section class="stack fade" id="panel"><div class="row"><span class="tag grow">Paso '+(tab+1)+' de 4</span><select aria-label="Estado" id="state">'+opts(states,current().status)+'</select></div>'+[formPanel,fieldPanel,designPanel,review][tab]()+'<div class="row">'+(tab?btn('tab','← '+tabs[tab-1],'ghost',tab-1):'')+'<span class="grow"></span>'+(tab<3?btn('tab',tabs[tab+1]+' →','primary',tab+1):btn('done','✓ Marcar revisada','primary'))+'</div></section></div></div>'
 }
 
 function download(file,blob){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
@@ -304,6 +332,12 @@ function action(a,p){
  if(busy)return
  let x=current(),i=+p,focusLast=false
  switch(a){
+ case 'simple':simple=true;render();scrollTo(0,0);return
+ case 'full':simple=false;tab=2;render();scrollTo(0,0);return
+ case 'sectors':return sectorDialog()
+ case 'generic':{let l=edit().fields;l.push({id:nextCode(l,'C'),atlas:null,form:'',sector:p,dic:'',ap:'',face:faces[0],certainty:'Pendiente',limit:''});$('dialog').close();break}
+ case 'link':{let [m,n]=p.split(':'),d=x.designs[m],c=x.fields[n];if(d.links[c.id]&&d.links[c.id]!=='Ocupa'&&!confirm('¿Quitar la relación registrada?'))return
+ edit();if(d.links[c.id])delete d.links[c.id];else d.links[c.id]='Ocupa';break}
  case 'close':return $('dialog').close()
  case 'open':
  modal('Abrir una base local','<p>Para recuperar tu registro, elegí el cuaderno original <b>Moralito.html</b> o un respaldo JSON de Fragmentos. Se leen los datos en este dispositivo.</p><label class="pick">Seleccionar cuaderno<input hidden type="file" id="load" accept=".html,.json"></label><div class="line"></div>'+btn('clean','Crear un cuaderno vacío')+btn('folder','Vincular fotos de una carpeta')+'<small>Si guardaste revisiones en la ficha anterior, abrí primero su HTML y después su JSON de revisiones.</small>');return
@@ -323,10 +357,10 @@ function action(a,p){
  case 'next':case 'prev':return selectID(list[list.indexOf(id)+(a==='next'?1:-1)])
  case 'doubt':return finish('Con dudas')
  case 'done':if(id)return finish('Revisada');return
- case 'tab':tab=i;render();if(innerWidth<766)$('panel').parentNode.scrollIntoView();return
+ case 'tab':simple=false;tab=i;render();if(innerWidth<766)$('panel').parentNode.scrollIntoView();return
  case 'forms':return modal('Forma probable','<div class="tiles">'+forms.map(f=>btn('form',(atlas.some(a=>a[0]===f)?shape(atlas.findIndex(a=>a[0]===f),false):'')+esc(f),'tile',f)).join('')+'</div>')
  case 'form':$('dialog').close();edit().form=p;break
- case 'field':{
+ case 'field':{$('dialog').close();
  let l=edit().fields,[form,sector,dic,ap]=atlas[i]||['','Indeterminado','','']
  l.push({id:nextCode(l,'C'),atlas:form?i:null,form,sector,dic,ap,face:sector.includes('intern')?'Interior':sector.includes('extern')?'Exterior':faces[0],certainty:'Pendiente',limit:''})
  focusLast=true;toast('Campo agregado · '+sector);break}
@@ -345,7 +379,7 @@ function action(a,p){
  case 'folder':case 'attach':return modal(a==='folder'?'Vincular carpeta':'Agregar vistas','<p>'+(a==='folder'?'Se proponen coincidencias por nombre, por ejemplo M2_0001_1.jpg y M43-0002.jpg. Los que no coincidan se omiten.':'Elegí una o varias imágenes de '+esc(id)+'. Confirmá cada vínculo por separado.')+'</p><label class="pick">Elegir '+(a==='folder'?'carpeta':'fotos')+'<input hidden type="file" multiple accept="image/jpeg,image/png,image/webp" '+(a==='folder'?'webkitdirectory':'')+' id="'+a+'"></label><small>JPG, PNG o WebP de hasta 20 MB por foto. Se guardan en este navegador. Para lotes grandes, exportá respaldos por etapas.</small>')
  default:return
  }
- save();render();if(focusLast)[...document.querySelectorAll('#panel .box')].at(-1)?.scrollIntoView({block:'nearest'})
+ save();render();if(focusLast&&!simple)[...document.querySelectorAll('#panel .box')].at(-1)?.scrollIntoView({block:'nearest'})
 }
 document.addEventListener('click',e=>{let b=e.target.closest('button[data-a]');if(b)action(b.dataset.a,b.dataset.x)})
 $('search').oninput=()=>search();$('filter').onchange=()=>search();$('jump').onchange=e=>selectID(e.target.value)
