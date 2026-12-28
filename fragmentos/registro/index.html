@@ -83,29 +83,69 @@ dl{margin:0}dt{font-size:12px;color:var(--gray);margin-top:10px}dd{margin:0;padd
 @media(max-width:535px),(min-width:711px) and (max-width:790px){.tabs{grid-template-columns:1fr;gap:5px}.tabs .fieldtab{display:flex;align-items:center;border:1px solid #d5dad5;border-radius:9px;padding:9px 12px;gap:10px}.tabs .fieldtab .code{min-width:40px}.tabs .fieldtab .ftitle strong{font-size:15px}.tabs .fieldtab .ftitle small{margin:1px 0 0;font-size:12px}.tabs .fieldtab[aria-selected=true]{border:1px solid #d79072;background:#fff7f0;box-shadow:inset 4px 0 #b9512c}.fieldwindows .field{border-radius:12px;border:1px solid #c1d1ca;margin-top:8px}.motif .pic{height:94px}}
 @media(max-width:410px){.top h1{font-size:27px}#aperture{padding:5px 7px;font-size:12px}#kind{font-size:16px}.spec dt{font-size:12px}.spec dd{font-size:14px}.spec{padding:0 0 0 10px}.withShape{padding:7px;grid-template-columns:56% minmax(0,1fr)}.tabs .fieldtab{padding:8px 9px;gap:6px}.tabs .fieldtab .ftitle strong{font-size:14px}}
 
+.audit h3{font-size:17px;margin:16px 0 6px;color:var(--teal)}.audit button{display:flex;width:100%;align-items:center;gap:12px;font-size:14px;text-align:left;font-weight:400;border:0;border-top:1px solid #dde5df;border-radius:0;padding:10px 6px}.audit b{display:inline-block;text-align:center;min-width:43px;border-radius:6px;color:#255951;background:#eaf2ef;padding:5px}.redBadge,.audit .redBadge{background:#f9e2e1;color:#982a2a}#redLabel{font-size:13px;padding:5px 9px;border-radius:6px;font-weight:650}.noTiny,.noPhoto{display:grid;place-items:center;color:#eee;background:#000;font-size:14px;height:94px}.noPhoto{width:100%;height:clamp(180px,29vh,270px);text-align:center}.noPhoto small{display:block;color:#b9c1bd}.thumbgrid button{display:flex;flex-direction:column;align-items:stretch}.thumbgrid small{padding:3px;line-height:1.3}.thumbgrid{padding:3px}.variant{display:block;margin-top:4px}.technique .between{min-height:18px}.technique .subtle{padding:4px 0}.technique strong small{font-weight:400}.otherForm{display:block;margin-top:12px}#controls button[aria-label^="Ver los"]{white-space:nowrap}.panel.notes p{overflow-wrap:anywhere}.mapscheme{display:block}.thumbnails .motif:only-child .pic img{width:100%;height:100%}
+@media(max-width:370px){#controls button{font-size:13px;padding:7px;gap:4px}#controls button.navi{padding:4px 9px}.top .identity{gap:6px}}
 </style></head><body><header><div class="wrap between"><div class="brand"><svg width="35" height="37" viewBox="0 0 38 38" aria-hidden="true" fill="none" stroke-linejoin="round" stroke-width="2.1"><path d="M3 6 19 17 35 6M3 13 19 24 35 13M3 20 19 31 35 20" stroke="#ffa576"/><path d="M13 5 19 9 25 5M6 27 19 36 32 27" stroke="#e8ecda"/></svg><div>Arqueo Patterns <span>Fragmentos</span></div></div><span class="protected">Acceso por enlace</span></div></header><main class="wrap">
 <section id="gate" class="panel"><div class="eyebrow">Arqueo Patterns</div><h1>Registro de fragmentos</h1><p id="message" role="status">Abriendo la colección…</p></section>
-<div id="app" hidden><div class="between top"><div><div class="eyebrow">Moralito &nbsp; / &nbsp; M2 B-C</div><div class="identity"><h1 id="title"></h1><span id="aperture"></span></div><div class="classline"><span id="kind"></span><span id="fieldCount" class="fieldcount"></span></div></div><nav id="controls" aria-label="Recorrer o editar"></nav></div>
+<div id="app" hidden><div class="between top"><div><div class="eyebrow">Moralito &nbsp; / &nbsp; M2 B-C</div><div class="identity"><h1 id="title"></h1><span id="aperture"></span><span id="redLabel" class="redBadge" hidden>Marca roja</span></div><div class="classline"><span id="kind"></span><span id="fieldCount" class="fieldcount"></span></div></div><nav id="controls" aria-label="Recorrer o editar"></nav></div>
 <div class="layout"><section class="left" id="left"></section><section id="fields" aria-label="Decoración"></section></div>
-<footer class="between"><div id="status" role="status"></div><div class="row"><button class="subtle" onclick="original()">Ver fila de Excel</button><button class="quiet" onclick="backupBox()">Exportar</button></div></footer></div>
+<footer class="between"><div id="status" role="status"></div><div class="row"><button class="subtle" id="review" onclick="openAudit()">Auditoría</button><button class="subtle" onclick="original()">Ver fila de Excel</button><button class="quiet" onclick="backupBox()">Exportar</button></div></footer></div>
 </main>
 <dialog id="popup" aria-labelledby="popTitle"><div class="head between"><h2 id="popTitle"></h2><button class="close" aria-label="Cerrar" onclick="closePop()">×</button></div><div id="inside"></div></dialog>
 <script>
 "use strict";
 const $=id=>document.getElementById(id), esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const opt=(x,t,v)=>'<option value="'+esc(x)+'" '+(String(x)===String(v)?'selected':'')+'>'+esc(t)+'</option>';
-const shapes=['','Escudilla','Botella'],firing=['','Oxidante','Reductora','Mixta'],cd={1:'Borde externo',2:'Cuerpo externo',3:'Borde interno',4:'Cuerpo interno',5:'Base',6:'Asa',13:'Cuerpo superior',14:'Asa',15:'Cuerpo externo de la botella',16:'Cuello',17:'Borde',21:'Cuerpo externo de la botella'};
-const catalog={1:'Cruz del sur',2:'Enrejado',3:'Panel pintado',4:'Líneas verticales',5:'Triángulos',6:'Triángulos complejos',7:'Líneas paralelas con triángulos',8:'Chevrones',22:'Opuesto',27:'Acanalado',28:'Impresión dactilar',30:'Peinado',31:'Corrugado',34:'Borde',39:'Nuevo esquema'};
+const shapes=['','Escudilla','Botella','Cántaro ovoide','Olla'],firing=['','Oxidante','Reductora','Mixta'],cd={1:'Borde externo',2:'Cuerpo externo',3:'Borde interno',4:'Cuerpo interno',5:'Base',6:'Asa',13:'Cuerpo superior',14:'Asa',15:'Cuerpo externo de la botella',16:'Cuello',17:'Borde',18:'Borde',19:'Asa',20:'Cuerpo superior',21:'Cuerpo',22:'Cuello',27:'Borde',28:'Asa',29:'Cuerpo superior',30:'Cuerpo',31:'Cuello'};
+const catalog={1:'Cruz del sur',2:'Enrejado',3:'Panel pintado',4:'Líneas verticales',5:'Triángulos',6:'Triángulos complejos',7:'Líneas paralelas con triángulos',8:'Chevrones',22:'Opuesto',27:'Acanalado',28:'Impresión dactilar',30:'Peinado',31:'Corrugado',34:'Borde',9:'Cassette',10:'Rombos',15:'Greca escalonada',18:'Piel de quirquincho',19:'Rombos complejos',20:'Espiga',28:'Impresión dactilar',30:'Peinado',31:'Corrugado',39:'Esquema 39'};
 const syms={1:'d1',2:'d2',3:'d3',4:'d4',5:'d5',6:'d6',7:'c1',8:'c2',9:'c3',10:'c4',11:'c5',12:'c6',13:'pmm2',14:'pma2',15:'pm11',16:'p1m1',17:'p1a1',18:'p112',19:'p111',20:'cm',21:'pm',22:'pg',23:'p1',24:'pmm',25:'cmm',26:'pmg',27:'pgg',28:'p2',29:'p4g',30:'p4',31:'p3m1',32:'p31m',33:'p3',34:'p3',35:'p6m',36:'p6'};
 const techniques=['Incisión','Pintura','Engobe','Acanalado','Modelado','Impresión','Corrugado','Peinado','Pastillaje'];
 const colors={'Rojo':'#aa4435','Ante':'#ddbd8d','Negro':'#302e2d','Blanco':'#f6f4ed','Gris':'#8a8982','Ocre':'#bf843c','Rosado':'#d69387','Castaño':'#865438','Naranja':'#d57432'};
-const codeOf=c=>c===21?'2 · Excel':'CD'+c, internal=c=>[3,4].includes(c),sideOf=c=>internal(c)?'Interior':'Exterior', formatSym=v=>v==='nd'?'Sin determinar':v?syms[v]+' · '+v:'Elegir clase';
+const codeOf=c=>'CD'+c, internal=c=>[3,4].includes(c),sideOf=c=>internal(c)?'Interior':'Exterior', formatSym=v=>v==='nd'?'Sin determinar':v?syms[v]+' · '+v:'Elegir clase';
 const uid=()=>crypto.randomUUID();
-function blank(c){return {id:uid(),cd:c,face:sideOf(c),sectors:[],sym:'',schemes:[],colors:[],lines:'',three:'',points:'',paint:'',extra:[]}}
+function blank(c){return {id:uid(),cd:c,face:sideOf(c),sectors:[],sym:'',schemes:[],colors:[],lines:'',three:'',points:'',paint:'',extra:[],techIds:[],techSource:'Edición'}}
+function vesselDiagram(a){
+ const pot=a.shape===4,cur=field(),ink='#364a43',bg='#e3e5de';
+ const primary=pot?[27,28,29,30,31]:[18,19,20,21,22];
+ const zone=f=>[27,28,29,30,31].includes(f.cd)?f.cd-27:[18,19,20,21,22].includes(f.cd)?f.cd-18:-1;
+ const chosenZone=cur?zone(cur):-1;
+ function region(i,d){
+  const index=a.fields.findIndex(f=>zone(f)===i),active=chosenZone===i;
+  const paint=active?'#c15a34':index>=0?'#edc7ae':bg;
+  const path='<path d="'+d+'" fill="'+paint+'"/>';
+  if(index<0&&!editing)return path;
+  const action=index<0?'addField('+primary[i]+')':'pick('+(active?chosen:index)+')';
+  const title=(index<0?'Agregar ':'Ver ')+cd[primary[i]];
+  return '<g role="button" tabindex="0" class="maphit" aria-label="'+esc(title)+'" onclick="'+action+'" onkeydown="if(event.key===&quot;Enter&quot;||event.key===&quot; &quot;){event.preventDefault();this.dispatchEvent(new MouseEvent(&quot;click&quot;))}"><title>'+esc(title)+'</title>'+path+'</g>'
+ }
+ const shell=pot?[
+ 'M86 54Q150 31 214 54L209 66Q150 78 91 66Z',
+ 'M78 102C20 87 26 147 61 153L62 139C40 133 42 104 72 115ZM222 102C280 87 274 147 239 153L238 139C260 133 258 104 228 115Z',
+ 'M92 82Q150 94 208 82Q244 103 241 143Q150 162 59 143Q56 103 92 82Z',
+ 'M59 143Q150 162 241 143Q235 196 184 214Q150 220 116 214Q65 196 59 143Z',
+ 'M91 66Q150 78 209 66L208 82Q150 94 92 82Z'
+ ]:[
+ 'M107 29Q150 13 193 29L190 43Q150 52 110 43Z',
+ 'M108 66C58 41 47 87 79 116L88 104C65 82 77 63 103 79ZM192 66C242 41 253 87 221 116L212 104C235 82 223 63 197 79Z',
+ 'M106 73Q150 84 194 73Q231 96 225 140Q150 157 75 140Q69 96 106 73Z',
+ 'M75 140Q150 157 225 140C218 182 193 210 169 222Q150 226 131 222C107 210 82 182 75 140Z',
+ 'M110 43Q150 52 190 43Q186 59 194 73Q150 84 106 73Q114 59 110 43Z'
+ ];
+ let art=[1,3,2,4,0].map(i=>region(i,shell[i])).join('');
+ art+='<path d="'+(pot?'M86 54Q150 68 214 54':'M107 29Q150 40 193 29')+'" fill="none"/>';
+ if(chosenZone>=0){
+  let [x,y,dx,dy]=(pot?[[182,60,251,38],[60,107,28,86],[194,113,274,92],[188,178,268,192],[121,76,36,61]]:[[177,33,247,24],[76,70,28,49],[177,114,264,102],[186,177,267,189],[130,59,62,33]])[chosenZone];
+  art+='<path d="M'+x+' '+y+'L'+dx+' '+dy+'"/><circle cx="'+x+'" cy="'+y+'" r="3.8" fill="white"/><rect x="'+(dx-25)+'" y="'+(dy-13)+'" width="52" height="26" rx="6" stroke="none" fill="#163c39"/><text x="'+dx+'" y="'+(dy+5)+'" stroke="none" fill="white" font-size="15" font-weight="700" text-anchor="middle">'+codeOf(cur.cd)+'</text>'
+ }
+ return '<figure class="figure"><svg viewBox="0 0 310 240" stroke="'+ink+'" stroke-width="1.9" stroke-linejoin="round" aria-label="Guía anatómica de '+esc(shapes[a.shape])+'"><ellipse cx="150" cy="'+(pot?218:226)+'" rx="52" ry="5" fill="#9c88692a" stroke="none"/>'+art+'</svg></figure>'
+}
+
+
 function diagram(){
+ if(rec().shape===3||rec().shape===4)return vesselDiagram(rec());
  const a=rec(),b=a.shape===2,cur=field(),hot='#c15a34',faint='#edc7ae',pot='#e3e5de';
  function part(c,d){
-  let idx=a.fields.findIndex(f=>f.cd===c || c===15&&f.cd===21),on=cur&&(cur.cd===c||cur.cd===21&&c===15);
+  let idx=a.fields.findIndex(f=>f.cd===c || b&&c===15&&f.cd===2),on=cur&&(cur.cd===c||b&&cur.cd===2&&c===15);
   if(idx<0&&!editing)return '<path d="'+d+'" fill="'+pot+'"/>';const action=idx===-1?'addField('+c+')':'pick('+(on?chosen:idx)+')';
   return '<g class="maphit" tabindex="0" role="button" aria-label="'+(idx<0?'Agregar ':'Ver ')+esc(cd[c])+'" onclick="'+action+'" onkeydown="if(event.key===&quot;Enter&quot;||event.key===&quot; &quot;){event.preventDefault();this.dispatchEvent(new MouseEvent(&quot;click&quot;))}"><title>'+esc(cd[c])+'</title><path fill="'+(on?hot:idx>=0?faint:pot)+'" d="'+d+'"/></g>';
  }
@@ -124,8 +164,8 @@ function diagram(){
  part(1,'M37 79Q151 105 263 79L254 107Q151 135 46 107Z');
  let label='';
  if(cur){let co={1:[73,98,14,116],2:[220,144,253,149],3:[73,64,11,41],4:[194,74,238,33],5:[174,198,241,210],6:[266,105,260,53],13:[169,121,234,110],14:[103,104,25,86],15:[197,175,240,182],16:[156,73,233,66],17:[165,20,223,18]};
- let [x,y,x2,y2]=co[cur.cd===21?15:cur.cd];
- label='<g pointer-events="none"><path d="M'+x+' '+y+'L'+(x2+20)+' '+y2+'" fill="none" stroke-width="1.3"/><circle fill="#fff" cx="'+x+'" cy="'+y+'" r="3.6"/><rect x="'+(x2-3)+'" y="'+(y2-12)+'" width="46" height="24" rx="6" fill="#173e3b" stroke="none"/><text x="'+(x2+20)+'" y="'+(y2+4)+'" text-anchor="middle" font-size="15" font-weight="700" fill="white" stroke="none">'+(cur.cd===21?'2':'CD'+cur.cd)+'</text></g>'}
+ let [x,y,x2,y2]=co[b&&cur.cd===2?15:cur.cd]||[151,125,232,119];
+ label='<g pointer-events="none"><path d="M'+x+' '+y+'L'+(x2+20)+' '+y2+'" fill="none" stroke-width="1.3"/><circle fill="#fff" cx="'+x+'" cy="'+y+'" r="3.6"/><rect x="'+(x2-3)+'" y="'+(y2-12)+'" width="46" height="24" rx="6" fill="#173e3b" stroke="none"/><text x="'+(x2+20)+'" y="'+(y2+4)+'" text-anchor="middle" font-size="15" font-weight="700" fill="white" stroke="none">'+codeOf(cur.cd)+'</text></g>'}
  return '<figure class="figure"><svg viewBox="'+(b?'0 0 310 240':'0 25 310 197')+'" stroke="#364a43" stroke-width="1.9" stroke-linejoin="round" aria-label="Guía anatómica interactiva de '+shapes[a.shape]+'"><ellipse cx="150" cy="'+(b?226:205)+'" rx="57" ry="5" fill="#9c88692a" stroke="none"/>'+art+label+'</svg><figcaption>Guía anatómica · Tocá un sector</figcaption></figure>';
 }
 function dot(t){return '<span class="dot" aria-hidden="true" style="background:'+(Object.hasOwn(colors,t)?colors[t]:'#d1d3ca')+'"></span>'}
@@ -138,7 +178,7 @@ function editScheme(j=-1){
  let t=[...new Set([...techniques,...e.tech])];
  pop((j<0?'Agregar esquema':'Editar E'+e.code)+' · '+codeOf(field().cd),
  '<label>Número de esquema<input type="number" id="ec" min="1" required step="1" list="existing" placeholder="Ej. 39" value="'+esc(e.code)+'" oninput="$(\'ename\').value=catalog[this.value]||\'\'"></label><datalist id="existing">'+Object.keys(catalog).map(k=>opt(k,catalog[k],'')).join('')+'</datalist><label>Descripción<input id="ename" placeholder="Descripción o variante" value="'+esc(e.label)+'"></label>'+
- '<h3>Técnicas de este esquema</h3><p>Marcá todas las que correspondan.</p><div class="row">'+t.map(x=>'<label class="chip"><input name="t" type="checkbox" '+(e.tech.includes(x)?'checked':'')+' value="'+esc(x)+'">'+esc(x)+'</label>').join('')+'</div><label>Otra técnica<input id="otherT" placeholder="Opcional"></label>'+
+ '<h3>Detalle del esquema</h3><p>Solo si su técnica difiere de la del campo.</p><div class="row">'+t.map(x=>'<label class="chip"><input name="t" type="checkbox" '+(e.tech.includes(x)?'checked':'')+' value="'+esc(x)+'">'+esc(x)+'</label>').join('')+'</div><label>Otra técnica<input id="otherT" placeholder="Opcional"></label>'+
  buttons('commitScheme('+j+')','Aplicar',j<0?'':'<button class="remove" onclick="removeScheme('+j+')">Quitar</button>'));
 }
 function commitScheme(j){
@@ -158,7 +198,7 @@ function fieldOpts(){
 function updatePlace(){field().face=$('face').value;field().sectors=[...new Set($('sectors').value.split(',').map(s=>s.trim()).filter(Boolean))];done()}
 function removeField(){pop('Quitar campo','<p>Se retirará '+esc(cd[field().cd])+' y lo que hayas agregado a esta tarjeta.</p>'+buttons('rec().fields.splice(chosen,1);chosen=0;done()','Quitar'))}
 function addField(initial){
- const codes=rec().shape===1?[1,2,3,4,5,6]:[13,14,15,16,17];
+ const codes={1:[1,2,3,4,5,6],2:[13,14,15,16,17],3:[18,19,20,21,22],4:[27,28,29,30,31]}[rec().shape];
  const c=initial||codes.find(j=>!rec().fields.some(f=>f.cd===j))||codes[0];
  pop('Agregar campo','<p>'+shapes[rec().shape]+' · Fragmento '+n+'</p><label>Campo decorativo<select id="newCD" onchange="$(\'side\').value=sideOf(+this.value)">'+codes.map(x=>opt(x,codeOf(x)+' · '+cd[x],c)).join('')+'</select></label><label>Cara<select id="side">'+['Exterior','Interior'].map(x=>opt(x,x,sideOf(c))).join('')+'</select></label><p>Si repetís un tipo de campo se crea otro registro independiente.</p>'+buttons('newField()','Agregar campo'))
 }
@@ -215,23 +255,23 @@ async function loadBundle(){
  const unsealed=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},base,b.slice(12));
  ok=true;
  let source=JSON.parse(await new Response(new Blob([unsealed]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
- await initClips(hk);rows=source.rows;photos=source.items.map(a=>a.photos);defaults=source.items.map(({photos,...r})=>r);
+ await initClips(hk);await grow(source,base);rows=source.rows;photos=source.items.map(a=>a.photos);defaults=source.items.map(({photos,...r})=>r);
  key=await crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:b.slice(0,12),info:new TextEncoder().encode('AP local v1')},hk,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
  storageId='fragmentos-'+defaults[0].id+'-';items=structuredClone(defaults);let problem=false;
  await Promise.all(items.map(async (it,j)=>{
   try{
     const prev=localStorage.getItem(storageId+it.id);if(!prev)return;
     const data=un64(prev),raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12),additionalData:new TextEncoder().encode(it.id)},key,data.slice(12));
-    const snapshot=JSON.parse(textOf(raw));if(snapshot.id!==it.id)throw Error();items[j]=snapshot;
+    const snapshot=JSON.parse(textOf(raw));if(snapshot.id!==it.id)throw Error();items[j]=mergeLocal(snapshot,it,j);
   }catch{problem=true}
  }));
  $('gate').hidden=true;$('app').hidden=false;
  const requested=new URLSearchParams(location.search).get('fragmento');
  const start=items.findIndex(a=>String(a.original)===requested);
- go(start<0?30:start+1);if(problem)pop('Copia local','<p>No se pudieron leer todos los cambios de este navegador. Se muestra la versión original en las fichas afectadas.</p>')
- }catch(e){$('message').textContent=ok?'Usá una versión reciente de Edge, Chrome, Firefox o Safari para abrir esta colección.':(e.name==='OperationError'?'No se pudo abrir con este enlace. Revisá que esté completo, incluida la parte después de #.':'No se pudo cargar la colección. Revisá la conexión y volvé a abrir el enlace.');}
+ go(start<0?100:start+1);if(location.search.includes('auditoria=1')&&!problem)auditList();if(problem)pop('Copia local','<p>No se pudieron leer todos los cambios de este navegador. Se muestra la versión original en las fichas afectadas.</p>')
+ }catch(e){$('message').textContent=ok?'No se pudo completar la carga de la colección. Revisá tu conexión y volvé a abrir el enlace.':(e.name==='OperationError'?'No se pudo abrir con este enlace. Revisá que esté completo, incluida la parte después de #.':'No se pudo cargar la colección. Revisá la conexión y volvé a abrir el enlace.');}
 }
-function go(i){if(editing||i<1||i>items.length)return;closePop();n=i;chosen=0;render();window.scrollTo(0,0)}
+function go(i){if(editing||!Number.isInteger(i)||i<1||i>items.length)return;closePop();n=i;chosen=0;render();window.scrollTo(0,0)}
 function pick(k){chosen=k;render()}
 function startEd(){draft=structuredClone(rec());editing=true;render()}
 function discard(){if(busy)return;editing=false;draft=null;chosen=Math.max(0,Math.min(chosen,rec().fields.length-1));render()}
@@ -250,8 +290,9 @@ const zoomIcon='<svg viewBox="0 0 22 22" fill="none" stroke="currentColor" strok
 const pencil='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m4 12 9-9 4 4-9 9-5 1zM11 5l4 4"/></svg>';
 const gridIcon='<svg viewBox="0 0 22 22" stroke="currentColor" fill="none" stroke-width="1.8"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="13" y="3" width="6" height="6" rx="1"/><rect x="3" y="13" width="6" height="6" rx="1"/><rect x="13" y="13" width="6" height="6" rx="1"/></svg>';
 const namesTech=['','Incisión','Incisión y pintura','Pintura o engobe monocromo','Pintura bicolor','Modelado','Impresión','Acanalado','Corrugado','Pastillaje','Pintura tricolor','Peinado'];
-const symWord={13:'Reflexión vertical y horizontal',15:'Reflexión vertical',26:'Reflexión, deslizamiento y giro de 180°'};
+const symWord={16:'Reflexión horizontal',17:'Reflexión con deslizamiento',18:'Rotación de 180°',13:'Reflexión vertical y horizontal',15:'Reflexión vertical',26:'Reflexión, deslizamiento y giro de 180°'};
 function symDiagram(v){
+ if([16,17,18].includes(+v))return symmetryStrip(v);
  if(!symWord[v])return '';
  const glyph='<path d="M0 0h12v4H5v8H0Z" fill="#234c46"/><circle cx="10" cy="10" r="1.7" fill="#b84d2a"/>';
  let s='';const place=(x,y,a,b)=>s+='<g transform="translate('+x+' '+y+') scale('+a+' '+b+')">'+glyph+'</g>';
@@ -265,7 +306,7 @@ function symDiagram(v){
  if(v==13)line(4,29,194,29);
  return '<svg viewBox="0 0 198 58" role="img" aria-label="'+esc(syms[v])+' · '+esc(symWord[v])+'">'+s+'</svg>';
 }
-function symBox(v){pop('Clase '+v+' · '+syms[v],'<div class="bigSym">'+symDiagram(v)+'</div><h3>'+esc(symWord[v])+'</h3><p>Las líneas punteadas marcan ejes de reflexión. El motivo de ejemplo permite comparar las orientaciones.</p>')}
+function symBox(v){pop('Clase '+v+' · '+syms[v],'<div class="bigSym">'+symDiagram(v)+'</div><h3>'+esc(symWord[v])+'</h3><p>El motivo es una referencia de orientación. Los trazos marcan ejes y los puntos entre motivos indican centros de giro.</p>')}
 function symView(v,caption='Simetría',edit=false){
  return '<div class="symview"><div><div class="caption">'+esc(caption)+'</div>'+(edit?'<select aria-label="Simetría" onchange="field().sym=this.value;render()">'+opt('','Sin registrar',v)+opt('nd','Sin determinar',v)+Object.entries(syms).map(([j,s])=>opt(j,s+' · '+j,v)).join('')+'</select>':'<strong>'+(v?esc(formatSym(v)):'Sin registrar')+'</strong>')+(symWord[v]?'<small>'+esc(symWord[v])+'</small>':'')+'</div>'+(symWord[v]?'<button class="sdraw" aria-label="Ampliar diagrama de simetría" onclick="symBox('+Number(v)+')">'+symDiagram(v)+'</button>':'')+'</div>'
 }
@@ -280,7 +321,106 @@ function photoWindow(p,angle=0){
  const turned=angle%180!==0,dx=(turned?h:w)*1.13,dy=(turned?w:h)*1.13;
  return '<svg class="sherd" role="img" aria-label="Fotografía '+esc(p.file)+'" viewBox="'+[cx-dx/2,cy-dy/2,dx,dy].join(' ')+'" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="'+id+'"><path d="'+path+'"/></clipPath></defs><g transform="rotate('+angle+' '+cx+' '+cy+')"><g clip-path="url(#'+id+')"><image x="'+(-sw/2)+'" y="'+(-sh/2)+'" width="'+sw+'" height="'+sh+'" transform="translate('+dw/2+' '+dh/2+') rotate('+r+')" preserveAspectRatio="none" href="'+p.src+'"/></g></g></svg>';
 }
-function gallery(){pop('Fragmentos · M2 B-C','<p>Elegí una foto para abrir la ficha.</p><div class="thumbgrid">'+items.map((a,i)=>'<button class="'+(i+1===n?'active':'')+'" onclick="go('+(i+1)+')">'+photoWindow(photos[i][0])+'<b>'+a.original+'</b><small>'+shapes[a.shape]+'</small></button>').join('')+'</div>',true)}
+let audit=[],baseline=[];
+async function additional(base){
+ const get=async name=>{const r=await fetch('./'+name+'.bin',{credentials:'omit',referrerPolicy:'no-referrer'});if(!r.ok)throw Error('No disponible');return r.arrayBuffer()};
+ const unpack=async files=>{
+   const bytes=new Uint8Array(await new Blob(await Promise.all(files.map(get))).arrayBuffer());
+   const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},base,bytes.slice(12));
+   return JSON.parse(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).text())
+ };
+ return Promise.all([unpack(['records']),unpack(Array.from({length:7},(_,i)=>'views'+i))]);
+}
+async function grow(source,base){
+ const [annex,media]=await additional(base);
+ if(source.items.length!==30||annex.data.length!==70||annex.rows.length!==101)throw Error('Datos');
+ audit=annex.audit;baseline=structuredClone(source.items.map(({photos,...a})=>a));
+ Object.assign(windowsByFile,media.masks);
+ for(const [file,d] of Object.entries(annex.corrections))windowsByFile[file][5]=d;
+ for(const a of source.items){
+  const {fieldUpdates,...info}=annex.upgrade[a.original];
+  Object.assign(a,info);
+  a.fields.forEach((f,j)=>Object.assign(f,fieldUpdates[j]));
+  if(a.original===30)a.surfaceSym=['0','0'];
+ }
+ for(const a of annex.data){
+  a.photos=(media.images[a.original]||[]).map(p=>({...p,fragmentId:a.id}));
+  source.items.push(a)
+ }
+ source.rows=annex.rows;
+ for(const [j,a] of source.items.entries())if(a.original!==j+1||a.photos.some(p=>p.fragmentId!==a.id||!windowsByFile[p.file])||a.fields.some(f=>f.fragmentId!==a.id||!f.techIds?.length||f.schemes.some(e=>e.fieldId!==f.id)))throw Error('Vínculo')
+}
+function mergeLocal(saved,base,j){
+ const old=baseline[j];const item={...base,...saved,red:base.red,redCells:base.redCells,originType:base.originType,originalChange:base.originalChange,note:base.note};
+ if(old&&saved.observation===old.observation)item.observation=base.observation;
+ item.fields=saved.fields.map(f=>{
+   const def=base.fields.find(x=>x.id===f.id),prior=old?.fields.find(x=>x.id===f.id);
+   const out={...def,...f};
+   if(prior&&prior.cd===21&&f.cd===21&&j===20)out.cd=2;
+   if(!f.techIds&&prior&&JSON.stringify(f.schemes.map(e=>e.tech))!==JSON.stringify(prior.schemes.map(e=>e.tech))){
+    const own=[...new Set(f.schemes.flatMap(e=>e.tech))];
+    if(own.length){out.techIds=own.map(t=>namesTech.includes(t)?String(namesTech.indexOf(t)):t);out.techSource='Edición previa'}
+   }
+   if(!f.techIds&&!def){out.techIds=[...new Set(f.schemes.flatMap(e=>e.tech))];out.techSource='Edición previa'}
+   return out
+ });return item
+}
+function pending(i){return audit.flatMap(([g,list])=>list.filter(([k])=>k===i).map(([,t])=>t))}
+function auditList(){
+ if(editing)return;
+ const total=new Set(audit.flatMap(([,l])=>l.map(([i])=>i))).size;
+ pop('Auditoría · '+total+' fragmentos','<p>Lista de la importación. Las marcas rojas identifican fragmentos incluidos en este registro que se deben apartar para otra clasificación.</p><div class="audit">'+audit.map(([group,lines])=>'<h3>'+esc(group)+'</h3>'+lines.map(([i,t])=>'<button onclick="go('+i+')"><b class="'+(items[i-1].red?'redBadge':'')+'">'+i+'</b><span>'+esc(t)+'</span></button>').join('')).join('')+'</div>',true)
+}
+function techName(t){return namesTech[t]||String(t)}
+function techText(f){return (f?.techIds||[]).map(techName).join(' + ')}
+function techView(f){
+ const help=f.techSource==='Cara'?'<small> · Según la cara '+esc(f.face.toLowerCase())+'</small>':'';
+ const edit=editing?'<button class="subtle" onclick="techBox()">Editar técnica</button>':'';
+ const details=f.schemes.filter(e=>e.tech.length&&e.tech.join(' + ')!==techText(f)).map(e=>'<small class="variant">E'+esc(e.code)+' · '+esc(e.tech.join(' + '))+'</small>').join('');
+ return '<div class="technique"><div class="between"><span class="caption">Técnica</span>'+edit+'</div><strong>'+esc(techText(f)||'Sin registrar')+help+'</strong>'+details+'</div>'
+}
+function techBox(){
+ const f=field(),ids=f.techIds||[],options=[...new Set([...namesTech.slice(1).map((t,i)=>String(i+1)),...ids])];
+ pop('Técnica · '+codeOf(f.cd),'<p>'+esc(fieldName(f))+' · '+esc(f.face)+'</p><div class="row">'+options.map(t=>'<label class="chip"><input type="checkbox" name="cdTech" value="'+esc(t)+'" '+(ids.includes(t)?'checked':'')+'>'+esc(namesTech[t]?t+' · '+namesTech[t]:t)+'</label>').join('')+'</div><label>Otra técnica<input id="otherFieldTech" maxlength="60" placeholder="Opcional"></label>'+buttons("setFieldTech()"))
+}
+function setFieldTech(){
+ const ids=[...document.querySelectorAll('input[name=cdTech]:checked')].map(x=>x.value),other=$('otherFieldTech').value.trim();
+ if(other&&!ids.includes(other))ids.push(other);
+ const f=field(),old=techText(f);
+ for(const e of f.schemes)if(e.tech.join(' + ')===old)e.tech=[];
+ f.techIds=ids;f.techSource='Edición';done()
+}
+function fieldName(f){
+ if(f.name)return f.name;
+ if(f.cd===2&&rec().shape===2)return 'Cuerpo externo de la botella';
+ return cd[f.cd]||'Campo '+f.cd
+}
+function gallery(){
+ pop('Fragmentos · M2 B-C','<p>Elegí un fragmento. El número rojo conserva la marca del Excel.</p><div class="thumbgrid">'+items.map((a,i)=>'<button class="'+(i+1===n?'active':'')+'" onclick="go('+(i+1)+')">'+(photos[i].length?photoWindow(photos[i][0]):'<span class="noTiny">Sin foto</span>')+'<b class="'+(a.red?'redBadge':'')+'">'+a.original+'</b><small>'+esc(shapes[a.shape])+'</small></button>').join('')+'</div>',true)
+}
+function panelAudit(){
+ $('review').hidden=editing;
+ $('redLabel').hidden=!rec().red;
+ $('review').textContent=pending(n).length?'Auditoría · '+n:'Auditoría';
+}
+function openAudit(){
+ if(!pending(n).length){auditList();return}
+ pop('Auditoría · Fragmento '+n,pending(n).map(t=>'<p>'+esc(t)+'</p>').join('')+'<button class="quiet" onclick="auditList()">Ver lista completa</button>')
+}
+function symmetryStrip(v){
+ const sym={16:'Reflexión horizontal',17:'Reflexión con deslizamiento',18:'Rotación de 180°'};
+ if(!sym[v])return '';
+ const glyph='<path d="M0 0h13v4H5v9H0Z" fill="#234c46"/><circle cx="10" cy="10" r="1.8" fill="#b84d2a"/>';
+ let s=v==18?'':'<path d="M3 29H195" fill="none" stroke="#ad5530" stroke-width="1.2" stroke-dasharray="3 3"/>';
+ for(let i=0;i<4;i++){
+  const x=9+i*48;
+  s+='<g transform="translate('+x+' 7) scale(1.2)">'+glyph+'</g><g transform="translate('+(x+(v==16?0:v==17?24:38))+' 51) scale('+(v==18?-1.2:1.2)+' -1.2)">'+glyph+'</g>';
+  if(v==18)s+='<circle cx="'+(x+19)+'" cy="29" r="2.5" fill="#b84d2a"/><circle cx="'+(x+43)+'" cy="29" r="2.5" fill="#b84d2a"/>';
+ }
+ return '<svg viewBox="0 0 198 58" role="img" aria-label="'+sym[v]+'">'+s+'</svg>'
+}
+
+
 let spin=0,level=1,viewer=0;
 function bigPhoto(i){
  viewer=i;spin=0;level=1;
@@ -300,11 +440,11 @@ const hasPlate=c=>Number(c)>=1&&Number(c)<=37;
 const fileOf=c=>'../../assets/esquemas/e'+Number(c)+'.svg';
 const crops={1:[258,115,132,16,85,80],2:[258,115,87,14,165,92],3:[258,115,65,18,190,93],4:[290,115,68,9,128,104],5:[307,64,79,11,183,49],6:[181,115,31,12,145,96],7:[276,115,77,1,190,82],8:[307,63,111,12,141,37],22:[306,46,56,3,246,40],27:[237,115,74,3,74,108],34:[307,114,123,12,170,93]};
 function plate(j){
- let e=field().schemes[j];if(!hasPlate(e.code)){bigPhoto(0);return}
+ let e=field().schemes[j];if(!hasPlate(e.code)){if(camera().length)bigPhoto(0);return}
  pop('E'+e.code+' · '+(e.label||'Esquema'),'<img class="board" alt="Esquema E'+esc(e.code)+'" src="'+fileOf(e.code)+'"><p class="help">Dibujo de referencia del catálogo de Arqueo Patterns. La variante observada figura en la ficha.</p>',true)
 }
 function showMotif(e,j){
- let exists=hasPlate(e.code),img=exists?'<img alt="" src="'+fileOf(e.code)+'">':photoWindow(camera()[0]);
+ let exists=hasPlate(e.code);if(!exists&&!camera().length)return '<div class="motif">E'+esc(e.code)+' · '+esc(e.label||'Sin lámina')+'</div>';let img=exists?'<img alt="" src="'+fileOf(e.code)+'">':photoWindow(camera()[0]);
  if(exists&&crops[e.code]){let [w,h,x,y,a,b]=crops[e.code];img='<svg aria-hidden="true" style="display:block;overflow:hidden;max-width:100%;height:auto;align-self:center;aspect-ratio:'+a+'/'+b+'" width="'+(110*a/b)+'" viewBox="'+[x,y,a,b].join(' ')+'"><image width="'+w+'" height="'+h+'" href="'+fileOf(e.code)+'" preserveAspectRatio="none"/></svg>'}
  return '<button class="motif" onclick="plate('+j+')" aria-label="'+(exists?'Ampliar esquema E':'Ver foto para E')+esc(e.code)+'"><span class="pic">'+img+'</span><span class="motifname"><span class="eid">E'+esc(e.code)+'</span>'+esc(e.label||'Esquema')+'</span>'+(!exists?'<small>Foto de la pieza · Sin lámina</small>':'')+'</button>'
 }
@@ -312,7 +452,7 @@ function showMotif(e,j){
 
 function input(label,id,val){return '<label>'+label+'<input id="'+id+'" value="'+esc(val)+'"></label>'}
 function editBase(){
- const a=rec();pop('Datos del fragmento','<div class="split"><label>Forma<select id="pieceType">'+[1,2].map(k=>opt(k,shapes[k],a.shape)).join('')+'</select></label><label>Cocción<select id="fire">'+[1,2,3].map(k=>opt(k,firing[k],a.fire)).join('')+'</select></label></div><div class="split">'+input('Sigla','sigla',a.sigla)+input('Grosor','thick',a.thick)+input('Sector de origen','area',a.area)+input('Grupo','group',a.group)+'</div><p>Si cambiás la forma se conservan los campos hasta que los revises.</p>'+buttons('applyBase()'))
+ const a=rec();pop('Datos del fragmento','<div class="split"><label>Forma<select id="pieceType">'+[1,2,3,4].map(k=>opt(k,shapes[k],a.shape)).join('')+'</select></label><label>Cocción<select id="fire">'+[1,2,3].map(k=>opt(k,firing[k],a.fire)).join('')+'</select></label></div><div class="split">'+input('Sigla','sigla',a.sigla)+input('Grosor','thick',a.thick)+input('Sector de origen','area',a.area)+input('Grupo','group',a.group)+'</div><p>La apertura se actualiza según la forma. Si cambiás la forma, revisá los campos asociados.</p>'+buttons('applyBase()'))
 }
 function applyBase(){let a=rec();a.shape=+$('pieceType').value;for(let k of ['fire','sigla','thick','area','group'])a[k]=$(k).value;done()}
 function original(){
@@ -322,7 +462,7 @@ function original(){
 function extras(obj,loc){
  return obj.extra.map((x,j)=>editing?'<button class="subtle" onclick="addExtra('+loc+','+j+')">'+esc(x.name)+' · '+esc(x.value)+'</button>':'<p class="extras"><b>'+esc(x.name)+'</b> &nbsp; '+esc(x.value)+'</p>').join('')
 }
-const aperture=a=>({1:'Abierta',2:'Cerrada'})[a.shape]||'';
+const aperture=a=>({1:'Abierta',2:'Cerrada',3:'Cerrada',4:'Cerrada'})[a.shape]||'';
 function formName(a){
  const heat=firing[a.fire];
  return shapes[a.shape]+(heat?' de cocción '+heat.toLowerCase():'');
@@ -335,7 +475,7 @@ function headerInfo(a){
 }
 function showLeft(a){
  const m=(label,value)=>'<div><dt>'+label+'</dt><dd>'+esc(value)+'</dd></div>';
- const photo=camera().map((p,i)=>'<button class="photo" onclick="bigPhoto('+i+')" aria-label="Ampliar fotografía '+(i+1)+'">'+photoWindow(p)+'<span class="zoom">'+zoomIcon+' '+(camera().length===1?'Ampliar':'Foto '+(i+1))+'</span></button>').join('');
+ const photo=!camera().length?'<div class="noPhoto"><div>Fotografía pendiente<small>Fragmento '+n+' · M2 B-C</small></div></div>':camera().map((p,i)=>'<button class="photo" onclick="bigPhoto('+i+')" aria-label="Ampliar fotografía '+(i+1)+'">'+photoWindow(p)+'<span class="zoom">'+zoomIcon+' '+(camera().length===1?'Ampliar':'Foto '+(i+1))+'</span></button>').join('');
  const info='<div class="withShape">'+diagram()+'<div class="spec"><dl>'+m('Sigla',a.sigla)+m('Sector de origen',a.area)+m('Grosor',a.thick)+'</dl>'+(editing?'<button class="subtle" onclick="editBase()">Editar forma y datos</button>':'')+'</div></div>';
  const other=extras(a,0)+(editing?'<button class="subtle" onclick="addExtra(0)">+ Variable del fragmento</button>':'');
  $('left').innerHTML='<section class="panel photoPanel"><div class="photostage">'+photo+'</div>'+info+(other?'<div class="other">'+other+'</div>':'')+'</section>'+
@@ -353,7 +493,7 @@ function switchField(i){
 }
 function fieldTitle(f){
  const sector=f.sectors.length?(f.sectors.length>1?'Sectores ':'Sector ')+f.sectors.join(', '):'';
- return '<span class="code">'+esc(codeOf(f.cd))+'</span><span class="ftitle"><strong>'+esc(cd[f.cd])+'</strong>'+(sector?'<small>'+esc(sector)+'</small>':'')+'</span><span class="side '+(f.face==='Interior'?'in':'')+'">'+esc(f.face)+'</span>'
+ return '<span class="code">'+esc(codeOf(f.cd))+'</span><span class="ftitle"><strong>'+esc(fieldName(f))+'</strong>'+(sector?'<small>'+esc(sector)+'</small>':'')+'</span><span class="side '+(f.face==='Interior'?'in':'')+'">'+esc(f.face)+'</span>'
 }
 function fieldWindows(a){
  const count=a.fields.length;
@@ -372,22 +512,11 @@ function facts(f){
  for(let x of f.colors){let e=f.schemes.find(t=>t.id===x.ref);bits.push('<span>'+dot(x.color)+esc(x.color)+' · '+esc(x.place)+(e?' · E'+esc(e.code):'')+'</span>')}
  return (bits.length?'<div class="subfacts">'+bits.join('')+'</div>':'')+extras(f,1)
 }
-function techView(f){
- const side=f.face==='Interior'?1:0,recorded=rows[n][10+side];
- const onFace=namesTech[recorded]||(recorded&&recorded!=='0'?recorded:'');
- const specific=f.schemes.filter(e=>e.tech.length);
- const grouped=new Set(specific.map(e=>e.tech.join(' + ')));
- const common=grouped.size===1&&specific.length===f.schemes.length;
- let info=common?esc([...grouped][0]):specific.map(e=>esc(e.tech.join(' + '))+' <small>· E'+esc(e.code)+'</small>').join('<br>');
- const general=onFace&&(!info||specific.length<f.schemes.length);
- if(general)info+=(info?'<br>':'')+esc(onFace)+' <small>· Cara '+esc(f.face.toLowerCase())+'</small>';
- return '<div class="technique"><div class="caption">Técnica</div><strong>'+(info||'Sin registrar')+'</strong></div>';
-}
 
 function renderCurrent(f){
  let output='<div class="paintbody">'+techView(f)+'<div class="between"><span class="caption">'+(f.schemes.length===1?'Esquema':'Esquemas')+'</span>'+(editing?'<button class="subtle" onclick="editScheme()">+ Esquema</button>':'<small>Referencia visual</small>')+'</div>';
  if(f.schemes.length)output+='<div class="thumbnails">'+f.schemes.map(showMotif).join('')+'</div>';else output+='<div class="help">'+esc(f.desc||'Sin esquema asignado al campo')+'</div>';
- if(editing)output+=f.schemes.map((e,i)=>'<button class="scheme" onclick="editScheme('+i+')"><span class="eid">E'+esc(e.code)+'</span><span>'+esc(e.tech.join(' + ')||'Asignar técnica')+'</span>'+pencil+'</button>').join('');
+ if(editing)output+=f.schemes.map((e,i)=>'<button class="scheme" onclick="editScheme('+i+')"><span class="eid">E'+esc(e.code)+'</span><span>'+esc(e.label||'Editar esquema')+'</span>'+pencil+'</button>').join('');
  output+=symView(f.sym,'Simetría',editing)+facts(f);
  if(editing)output+='<div class="edblock bar"><button onclick="paintBox()">Colores'+pencil+'</button><button onclick="traitsBox()">Líneas y rasgos'+pencil+'</button><button onclick="fieldOpts()">Ubicación'+pencil+'</button><button onclick="addExtra(1)">+ Otra variable</button></div>';
  return output+'</div>'
@@ -401,6 +530,7 @@ function surfaceInfo(a){
  if(extra.length)lines.push('<p><b>'+side+'</b> &nbsp; '+extra.join(' · ')+'</p>');
  if(same.length>1&&Number(a.surfaceSym[j])>0)lines.push(symView(a.surfaceSym[j],'Simetría de la cara '+side.toLowerCase()))
  }
+ if(a.unassigned?.length)lines.push('<p>Esquemas sin asignar · '+a.unassigned.map(v=>'E'+esc(v)).join(' y ')+'</p>');
  if(original.fields.length>1){
  let misc=[];if(r[22].startsWith('1'))misc.push('Puntos incisos');if(r[23].startsWith('1'))misc.push('Pintura en incisiones');
  if(misc.length)lines.push('<p>'+misc.join(' · ')+'</p>')
@@ -409,8 +539,8 @@ function surfaceInfo(a){
 }
 function render(){
  let a=rec();
- headerInfo(a);
- $('controls').innerHTML=editing?'<button onclick="discard()">Cancelar</button><button class="primary" onclick="keep()">Guardar ficha</button>':'<button class="navi" aria-label="Anterior" onclick="go(n-1)" '+(n===1?'disabled':'')+'>‹</button><button onclick="gallery()" aria-label="Ver los 30 fragmentos">'+gridIcon+n+' de '+items.length+'</button><button class="navi" aria-label="Siguiente" onclick="go(n+1)" '+(n===items.length?'disabled':'')+'>›</button><button class="primary" onclick="startEd()">'+pencil+'Editar</button>';
+ headerInfo(a);panelAudit();
+ $('controls').innerHTML=editing?'<button onclick="discard()">Cancelar</button><button class="primary" onclick="keep()">Guardar ficha</button>':'<button class="navi" aria-label="Anterior" onclick="go(n-1)" '+(n===1?'disabled':'')+'>‹</button><button onclick="gallery()" aria-label="Ver los 100 fragmentos">'+gridIcon+n+' de '+items.length+'</button><button class="navi" aria-label="Siguiente" onclick="go(n+1)" '+(n===items.length?'disabled':'')+'>›</button><button class="primary" onclick="startEd()">'+pencil+'Editar</button>';
  showLeft(a);
  $('fields').innerHTML=fieldWindows(a)+surfaceInfo(a)+((a.note&&[14,21].includes(n))?'<div class="soft">'+esc(a.note)+'</div>':'');
  $('status').textContent=editing?'Edición local · Guardá los cambios antes de pasar a otra ficha.':a.changed?'Guardado en este navegador · '+new Date(a.changed).toLocaleString('es-AR'):'Los cambios se guardan en este navegador.';
@@ -419,13 +549,23 @@ function backupBox(){
  pop('Exportar el registro','<p>La copia descargada incluye tus cambios guardados y los datos originales. Guardala en un lugar privado porque se descarga sin cifrar.</p>'+(editing?'<p>Guardá la ficha antes de exportar.</p>':'<div class="row"><button class="primary" onclick="backup()">JSON con fotos</button><button onclick="csv()">CSV por campo</button></div>'))
 }
 function download(name,txt,mime){let url=URL.createObjectURL(new Blob([txt],{type:mime}));let a=document.createElement('a');a.download=name;a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);closePop()}
-function backup(){download('M2BC_Registro.json',JSON.stringify({hoja:'M2 B-C',originales:rows,fragmentos:items.map(a=>({...a,apertura:aperture(a),coccion:firing[a.fire]})),fotos:photos.flat(),campos:cd,simetrias:syms},null,2),'application/json')}
+function backup(){
+ const fragmentos=items.map(a=>({...a,apertura:aperture(a),forma:shapes[a.shape],coccion:firing[a.fire],fields:a.fields.map(f=>({...f,tecnicas:f.techIds.map(techName)}))}));
+ download('M2BC_Registro.json',JSON.stringify({hoja:'M2 B-C',originales:rows,fragmentos,fotos:photos.flat(),campos:cd,simetrias:syms,tecnicas:namesTech,auditoria:audit},null,2),'application/json')
+}
 function csv(){
- const data=[['Numero','Sigla','Forma','ID_fragmento','ID_campo','Campo','Cara','Sectores','Esquemas_y_tecnicas','Simetria','Lineas','Tres_lineas','Puntos_incisos','Pintura_en_incisiones','Colores','Observaciones','Fotos','Apertura','Coccion']];
- items.forEach((a,j)=>{for(let f of a.fields.length?a.fields:[null])data.push([a.original,a.sigla,shapes[a.shape],a.id,f?.id,f?codeOf(f.cd)+' '+cd[f.cd]:'',f?.face,f?.sectors.join(' / '),f?.schemes.map(e=>'E'+e.code+' '+e.label+' ['+e.tech.join(' + ')+']').join(' | '),f?.sym?formatSym(f.sym):'',f?.lines,f?.three,f?.points,f?.paint,f?.colors.map(c=>c.color+' '+c.place).join(' | '),a.observation,photos[j].map(p=>p.file).join(' | '),aperture(a),firing[a.fire]])});
+ const data=[['Numero','Sigla','Forma','ID_fragmento','ID_campo','Campo','Cara','Sectores','Esquemas_y_tecnicas','Simetria','Lineas','Tres_lineas','Puntos_incisos','Pintura_en_incisiones','Colores','Observaciones','Fotos','Apertura','Coccion','CD','Codigo_tecnica_campo','Tecnica_campo','Origen_tecnica','Marca_roja','Auditoria_importacion','Sector_origen','Grosor','Grupo_original','Tipo_original','Campo_original','Tecnica_exterior_original','Tecnica_interior_original','Esquemas','Clase_simetria','Tratamiento_exterior','Tratamiento_interior','Variables_fragmento','Variables_campo','Color_exterior_original','Color_interior_original','Superficie_decorada_original','N_campos','Simetria_exterior_original','Simetria_interior_original','Cantidad_colores_ext_original','Cantidad_colores_int_original','Notas_de_migracion']];
+ items.forEach((a,j)=>{
+ const r=rows[j+1],notes=pending(j+1).join(' | ');
+ for(let f of a.fields.length?a.fields:[null]){
+ const loc=f?(f.name||(a.shape===2&&f.cd===2?'Cuerpo externo de la botella':cd[f.cd])):'';
+ data.push([a.original,a.sigla,shapes[a.shape],a.id,f?.id,f?codeOf(f.cd)+' '+loc:'',f?.face,f?.sectors.join(' / '),f?.schemes.map(e=>'E'+e.code+' '+e.label+(e.tech.length?' ['+e.tech.join(' + ')+']':'')).join(' | '),f?.sym?formatSym(f.sym):'',f?.lines,f?.three,f?.points,f?.paint,f?.colors.map(c=>c.color+' '+c.place).join(' | '),a.observation,photos[j].map(p=>p.file).join(' | '),aperture(a),firing[a.fire],f?.cd,f?.techIds.filter(t=>namesTech[t]).join(' / '),techText(f),f?.techSource,a.red?1:0,notes,a.area,a.thick,a.group,r[5],r[8],r[10],r[11],f?.schemes.map(e=>e.code).join(' / '),f?.sym,...a.surface,JSON.stringify(a.extra),JSON.stringify(f?.extra||[]),r[29],r[30],r[24],a.fields.length,r[20],r[21],r[27],r[28],a.originalChange])
+ }});
  const quote=v=>{let s=String(v??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'};
  download('M2BC_Campos.csv','\ufeff'+data.map(row=>row.map(quote).join(';')).join('\r\n'),'text/csv;charset=utf-8')
 }
+
+
 window.addEventListener('resize',resizePhoto);
 window.addEventListener('keydown',event=>{if($('popup').open||editing||!items.length||event.altKey||event.ctrlKey||event.metaKey)return;if(event.key==='ArrowRight')go(n+1);if(event.key==='ArrowLeft')go(n-1)});
 window.addEventListener('beforeunload',e=>{if(editing){e.preventDefault();e.returnValue=''}});
