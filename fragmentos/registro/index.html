@@ -183,7 +183,30 @@ dialog .colorStudio label:not(.chip),dialog .findPanel label:not(.chip){font-siz
 #changeHue{margin-bottom:10px}.hmeta{margin-top:10px}#useWarning{color:#90342a;display:block;padding-top:9px;line-height:1.35}
 .hUse button:first-child{min-width:0}
 
-</style></head><body><header><div class="wrap between"><div class="brand"><svg width="35" height="37" viewBox="0 0 38 38" aria-hidden="true" fill="none" stroke-linejoin="round" stroke-width="2.1"><path d="M3 6 19 17 35 6M3 13 19 24 35 13M3 20 19 31 35 20" stroke="#ffa576"/><path d="M13 5 19 9 25 5M6 27 19 36 32 27" stroke="#e8ecda"/></svg><div>Arqueo Patterns <span>Fragmentos</span></div></div><span class="protected">Acceso por enlace</span></div></header><main class="wrap">
+
+#lexOpen{color:white;background:none;border:1px solid #ffffff6b;font-size:14px;padding:8px 12px;display:inline-flex;align-items:center;gap:7px}
+#lexOpen:hover{background:#ffffff24}.technique .guideName{display:inline;padding:0;border:none;border-radius:0;font:inherit;background:none;text-decoration:underline;text-decoration-color:#98bab1;text-underline-offset:4px;color:var(--teal)}
+.guideName span{font-size:.87em}.lexTabs,.lexNav span{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.lexTabs button,.lexNav button{font-size:14px;padding:7px 10px}.lexTabs button[aria-pressed=true]{background:#145951;color:white}
+#lexQuery{padding:9px 12px;font-size:15px;width:100%;margin:12px 0;border:1px solid #ccd7cf;border-radius:9px}
+.lexGrid,.lexCodes,.lexNames,.lexDetail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.lexGrid .lexTile{padding:0;display:block;border:1px solid #dedfd6;border-radius:11px;overflow:hidden;text-align:left;font-size:14px;line-height:1.35;background:#fff}
+.lexGrid .lexTile:hover{border-color:#14695d;background:#eff5ef}.lexTile span:last-child{display:flex;gap:7px;min-height:50px;align-items:baseline;padding:7px 9px}
+.lex b{color:#a24526}.lexArt{display:block;position:relative;aspect-ratio:340/187;background:#f8f4eb}.lexArt img{display:block;width:100%}
+.lexArt em,.lexWarning{font-size:13px;background:#6a3924;color:white;border-radius:5px;padding:3px 6px;font-style:normal}.lexArt em{position:absolute;right:6px;bottom:6px}
+.lex h3{font-size:16px;margin:14px 0 8px}.lex details{border-bottom:1px solid #e1e5df;padding:11px 0}
+.lex summary{cursor:pointer;color:#124c48;font-weight:650;line-height:1.4}.lex small{font-size:13px;color:#57655f;font-weight:400}.lex summary small{float:right}
+.lex p{font-size:15px;line-height:1.5;margin:9px 0 15px}.lexCodes,.lexNames{grid-template-columns:1fr 1fr;gap:6px 14px}.lexCodes section div,.lexNames>div{font-size:14px;line-height:1.5;border-bottom:1px solid #e2e5dc;padding:6px 0;overflow-wrap:anywhere}
+.lexCodes b,.lexNames b{display:inline-block;margin-right:9px;min-width:42px}.lexNames svg{display:block;max-width:190px;margin:6px auto}
+.lexDetail{grid-template-columns:1.65fr 1fr;gap:22px;margin-top:14px}.lexDetail.large{display:block}
+.lexFull{display:block;padding:0;width:100%;border:0;cursor:zoom-in}.large .lexFull{cursor:zoom-out}
+.lexFull img{width:100%;display:block;border-radius:5px}.lexDetail small{line-height:1.5;display:block}.lexDetail #lexZoom{margin-top:16px;font-size:14px}
+.lexNav .subtle{padding-left:0}.lexNav span{font-size:13px;gap:10px}
+@media(max-width:650px){.lexGrid{grid-template-columns:1fr 1fr;gap:8px}.lexDetail,.lexCodes,.lexNames{grid-template-columns:1fr}.lexDetail{gap:6px}.lexDetail.large #lexPhoto{overflow:auto}.large .lexFull{width:720px}.lexTabs button{font-size:13px;padding:6px 8px}#lexOpen{font-size:13px;padding:7px}#lexOpen svg{display:none}.lex summary small{display:none}.lexTile span:last-child{min-height:63px;font-size:13px}#inside:has(.lex){padding:12px}}
+@media(max-width:430px){header .brand span{display:none}.lexGrid .lexTile span:last-child{display:block}.lexTile b{margin-right:4px}}
+
+
+</style></head><body><header><div class="wrap between"><div class="brand"><svg width="35" height="37" viewBox="0 0 38 38" aria-hidden="true" fill="none" stroke-linejoin="round" stroke-width="2.1"><path d="M3 6 19 17 35 6M3 13 19 24 35 13M3 20 19 31 35 20" stroke="#ffa576"/><path d="M13 5 19 9 25 5M6 27 19 36 32 27" stroke="#e8ecda"/></svg><div>Arqueo Patterns <span>Fragmentos</span></div></div><button id="lexOpen" hidden onclick="guideHome()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.65" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Diccionario</button></div></header><main class="wrap">
 <section id="gate" class="panel"><div class="eyebrow">Arqueo Patterns</div><h1>Registro de fragmentos</h1><p id="message" role="status">Abriendo la colección…</p></section>
 <div id="app" hidden><div class="between top"><div><div class="eyebrow">Moralito &nbsp; / &nbsp; M2 B-C</div><div class="identity"><h1 id="title"></h1><span id="aperture"></span><span id="redLabel" class="redBadge" hidden>Marca roja</span></div><div class="classline"><span id="kind"></span><span id="fieldCount" class="fieldcount"></span></div></div><nav id="controls" aria-label="Recorrer o editar"></nav></div>
 <div class="layout"><section class="left" id="left"></section><section id="fields" aria-label="Decoración"></section></div>
@@ -486,7 +509,7 @@ function fieldOpts(){
 function updatePlace(){field().face=$('face').value;field().sectors=[...new Set($('sectors').value.split(',').map(s=>s.trim()).filter(Boolean))];done()}
 function removeField(){pop('Quitar campo','<p>Se retirará '+esc(cd[field().cd])+' y lo que hayas agregado a esta tarjeta.</p>'+buttons('rec().fields.splice(chosen,1);chosen=0;done()','Quitar'))}
 function addField(initial){
- const codes={1:[1,2,3,4,5,6],2:[13,14,15,16,17],3:[18,19,20,21,22],4:[27,28,29,30,31]}[rec().shape];
+ const codes=guideCodes[rec().shape];
  const c=initial||codes.find(j=>!rec().fields.some(f=>f.cd===j))||codes[0];
  pop('Agregar campo','<p>'+shapes[rec().shape]+' · Fragmento '+n+'</p><label>Campo decorativo<select id="newCD" onchange="$(\'side\').value=sideOf(+this.value)">'+codes.map(x=>opt(x,codeOf(x)+' · '+cd[x],c)).join('')+'</select></label><label>Cara<select id="side">'+['Exterior','Interior'].map(x=>opt(x,x,sideOf(c))).join('')+'</select></label><p>Si repetís un tipo de campo se crea otro registro independiente.</p>'+buttons('newField()','Agregar campo'))
 }
@@ -722,7 +745,12 @@ async function loadBundle(){
  const requested=new URLSearchParams(location.search).get('fragmento');
  const start=items.findIndex(a=>String(a.original)===requested);
  go(start<0?100:start+1);
+ guideKey=crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:new Uint8Array(),info:new TextEncoder().encode('AP Diccionario v1')},hk,{name:'AES-GCM',length:256},false,['decrypt']);
+ $('lexOpen').hidden=false;
  const route=new URLSearchParams(location.search);
+ if(!problem&&route.get('vista')==='diccionario'){
+ const id=Number(route.get('tecnica'));if(guideTech[id])openTechnique(id,true);else guideHome()
+ }
  if(!problem&&route.get('vista')==='color')paintBox();if(!problem&&route.get('vista')==='galeria')gallery();
  if(!problem&&new URLSearchParams(location.search).get('vista')==='dibujo')openDrawing();
  if(location.search.includes('auditoria=1')&&!problem)auditList();if(problem)pop('Copia local','<p>No se pudieron leer todos los cambios de este navegador. Se muestra la versión original en las fichas afectadas.</p>')
@@ -828,11 +856,114 @@ function auditList(){
 }
 function techName(t){return namesTech[t]||String(t)}
 function techText(f){return (f?.techIds||[]).map(techName).join(' + ')}
+
+const guideTopics=['Técnicas','Registro','Campos','Esquemas','Simetrías'];
+const guideTech=[null,
+['Incisión','Surcos trazados sobre arcilla aún sin cocer. Observá los bordes del trazo y los cambios de dirección.','En la escudilla, los surcos verticales y las líneas dentro de los triángulos pertenecen al cuerpo externo.'],
+['Incisión y pintura','El mismo campo presenta trazos incisos y pintura. Registrá por separado dónde se aplicó el color.','Que haya pintura junto a los surcos no alcanza para identificar relleno de incisiones.'],
+['Pintura o engobe monocromo','Se registró un solo color aplicado. El engobe es un revestimiento arcilloso. Indicá si pudiste reconocerlo.','En este fragmento se registró engobe rojo pulido. Las zonas de desgaste dejan expuesta la pasta.'],
+['Pintura bicolor','Dos colores participan en el diseño. Registrá el fondo y los motivos cuando puedas distinguirlos.','El contraste entre rojo y beige permite leer las bandas del cuerpo. Dos colores visibles no implican dos pigmentos aplicados.'],
+['Modelada','Se da forma a la arcilla plástica para construir un volumen o modificar el relieve de la pieza.','Observá el volumen del asa por encima del borde. El cuerpo tiene su propia decoración.'],
+['Impresa','La presión sobre arcilla plástica deja huellas localizadas. Pueden ser de dedos, uñas u otros elementos.','En este ejemplo hay una hilera de impresiones en el borde. El peinado se registra en otro campo, el cuerpo superior.'],
+['Acanalada','Surcos anchos y alargados de sección curva. Compará su perfil con los trazos más finos de la incisión.','En el cuello de la botella se combinan acanaladuras horizontales y pintura roja.'],
+['Corrugada','Pliegues de arcilla desplazada que forman un relieve repetido. Observá cómo se superponen las hileras.','Seguí la continuidad de los pliegues del cuerpo y comparalos con las huellas aisladas de la técnica 06.'],
+['Agregado al pastillaje','Se adhiere un elemento de arcilla a la pieza antes de la cocción. El elemento puede estar modelado.','La vista lateral de la pipa muestra el relieve que sobresale del hornillo.'],
+['Pintura tricolor','Tres colores intervienen en la composición de un mismo campo. Distinguí el color del fondo de los motivos.','Comparación externa · Vaquerías. De Feo, Pereyra Domingorena y Bazzano, figura 2 y tabla 1. El exterior presenta negro y rojo sobre blanco. Este ejemplo queda fuera de la muestra San Francisco.'],
+['Peinado','Haces de surcos finos y próximos, asociados al arrastre de un instrumento con varios dientes.','En este cántaro, los haces cambian de dirección y forman un zigzag en el cuerpo superior.']
+];
+const guideTerms=[
+['Identificación','Fragmento y número original','El número corresponde al inventario de origen. El ID interno identifica al fragmento en la base y vincula todas sus fotos y campos.'],
+['Identificación','Sitio, sector de origen y sigla','Procedencia arqueológica y rotulación de la pieza. El sector de origen se refiere al contexto de hallazgo.'],
+['Identificación','Fotografías','Una pieza puede tener varias vistas. Las ilustraciones de técnicas son referencias interpretativas sin escala.'],
+['Forma','Grupo morfológico y apertura','La ficha agrupa las escudillas como abiertas y las botellas, cántaros ovoides y ollas como cerrados. Una forma cerrada presenta una constricción sobre el diámetro máximo del cuerpo, incluso sin cuello.'],
+['Forma','Cocción','Clasificación registrada para el fragmento según la atmósfera de cocción. Puede ser oxidante, reductora o mixta. El color de la decoración se registra aparte.'],
+['Forma','Grosor','Espesor de la pared del fragmento. Se conserva el valor de origen. Usá la misma unidad en todo el conjunto.'],
+['Decoración','Campo decorativo · CD','Área definida por su posición en la vasija y delimitada por cambios de forma o marcas, como líneas incisas horizontales. Cada campo tiene un ID único. El código CD indica el tipo de campo y puede repetirse en otras piezas.'],
+['Decoración','Cara y sector decorado','La cara indica interior o exterior. El sector localiza la decoración en la anatomía de la pieza. Podés asociar varios sectores a un campo.'],
+['Decoración','Técnica','Procedimiento con que se realizó la decoración. Podés asociar varias técnicas al mismo campo. Si el dato procede de la cara completa, la ficha indica ese origen.'],
+['Decoración','Esquema · E','Organización visual del diseño. Cada campo admite varios esquemas con su código, descripción y técnicas asociadas.'],
+['Decoración','Clase de simetría','Se registra por campo. Describe cómo se repite o se transforma un motivo mediante giros, reflexiones o desplazamientos. “Sin determinar” distingue una evaluación sin clase asignada de una casilla vacía.'],
+['Rasgos','Líneas y grupos de tres','Registrá la cantidad de líneas y, aparte, si están organizadas de a tres. El total por sí solo no indica agrupación.'],
+['Rasgos','Puntos incisos y pintura en incisiones','Registrá por separado los puntos y el pigmento contenido en los surcos. Conservá el dato vacío cuando falte información.'],
+['Color','Superficie y tratamiento','El color de la superficie se registra por cara. El tratamiento describe el acabado de esa cara. El color de superficie queda fuera del recuento decorativo.'],
+['Color','Usos y cantidad de colores','Cada uso vincula un color con su ubicación y, si corresponde, un esquema. Dos usos del rojo en un mismo campo cuentan como un color. Podés añadir el código Munsell y el origen de la observación.'],
+['Color','Ausencia y registro parcial','“Sin color añadido” indica una ausencia registrada. Una casilla vacía indica falta de datos. Si faltan colores por identificar en pintura bicolor o tricolor, el recuento queda parcial.'],
+['Control','Marca roja y auditoría','La marca conserva la alerta del Excel. Para otra clasificación, activá “Excluir las marcas rojas” en la galería. La auditoría reúne los casos que requieren revisión.'],
+['Control','Observaciones y variables adicionales','Las observaciones reúnen las notas de la ficha. Agregá una variable al fragmento si lo describe en conjunto o al campo si solo se aplica a esa parte.'],
+['Control','Fila original y exportación','“Ver fila de Excel” conserva el registro de origen. El CSV de campos repite el ID del fragmento en cada campo. Para contar piezas usá los ID de fragmento distintos. El CSV de usos detalla cada aplicación de color.']
+];
+const guideCodes={1:[1,2,3,4,5,6],2:[13,14,15,16,17],3:[18,19,20,21,22],4:[27,28,29,30,31]};
+let guideKey,guideSection=0,guideQuery='',guideScroll=0;
+const guideFiles=new Map();
+function guideAsset(id){
+ if(!guideFiles.has(id))guideFiles.set(id,(async()=>{
+ const res=await fetch('./atlas/v1-'+id+'.bin',{credentials:'omit',referrerPolicy:'no-referrer'});
+ if(!res.ok)throw Error();
+ const b=new Uint8Array(await res.arrayBuffer());
+ const bytes=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12),additionalData:new TextEncoder().encode('AP/atlas/1/'+id)},await guideKey,b.slice(12)));
+ return id?'data:image/jpeg;base64,'+b64(bytes):JSON.parse(textOf(bytes))
+ })().catch(e=>{guideFiles.delete(id);throw e}));
+ return guideFiles.get(id)
+}
+const plateNumber=i=>String(i).padStart(2,'0');
+function guideLink(t){
+ const i=Number(t)||namesTech.findIndex(x=>norm(x)===norm(t));
+ return guideTech[i]?'<button class="guideName" title="Ver técnica ilustrada" onclick="openTechnique('+i+',true)">'+esc(techName(t))+' <span aria-hidden="true">▧</span></button>':esc(techName(t))
+}
+function guideHome(section=0,back=false){
+ guideSection=section;if(!back){guideQuery='';guideScroll=0}
+ pop('Diccionario','<div class="lex"><div class="lexTabs">'+guideTopics.map((t,i)=>'<button aria-pressed="'+(section===i)+'" onclick="guideHome('+i+')">'+t+'</button>').join('')+'</div><input type="search" id="lexQuery" aria-label="Buscar en el diccionario" placeholder="Buscar en todo el diccionario…" value="'+esc(guideQuery)+'" oninput="guideQuery=this.value;guideList()"><div id="lexList"></div></div>',true);
+ guideList();$('popup').scrollTop=guideScroll
+}
+function guideList(){
+ const search=norm(guideQuery),area=$('lexList');
+ const match=(...a)=>norm(a.join(' ')).includes(search);
+ let out='';
+ function add(i,body,cls=''){if(body&&(search||guideSection===i))out+=(search?'<h3>'+guideTopics[i]+'</h3>':'')+'<div class="'+cls+'">'+body+'</div>'}
+ add(0,guideTech.slice(1).map(([name,d,h],j)=>{
+ const i=j+1;if(!match(plateNumber(i),namesTech[i],name,d,h))return '';
+ return '<button class="lexTile" onclick="guideScroll=$(\'popup\').scrollTop;openTechnique('+i+')"><span class="lexArt"><img data-mini="'+i+'" hidden alt="">'+(i===10?'<em>Vaquerías</em>':'')+'</span><span><b>'+plateNumber(i)+'</b>'+esc(name)+'</span></button>'
+ }).join(''),'lexGrid');
+ add(1,guideTerms.filter(t=>match(...t)).map(([group,label,desc])=>'<details><summary>'+esc(label)+' <small>'+group+'</small></summary><p>'+esc(desc)+'</p></details>').join(''));
+ add(2,Object.entries(guideCodes).map(([k,a])=>{
+ const tags=a.filter(c=>match(shapes[k],cd[c],codeOf(c),'CD '+c)).map(c=>'<div><b>'+codeOf(c)+'</b>'+esc(cd[c])+'</div>').join('');
+ return tags?'<section><h3>'+shapes[k]+'</h3>'+tags+'</section>':''
+ }).join(''),'lexCodes');
+ const used=new Map();
+ items.forEach(a=>a.fields.forEach(f=>f.schemes.forEach(e=>{if(e.code&&e.label&&!used.has(String(e.code)))used.set(String(e.code),e.label)})));
+ add(3,[...new Set([...Object.keys(catalog),...used.keys()])].sort((a,b)=>a-b).map(c=>{
+ const label=catalog[c]||used.get(c);if(!match('E'+c,'Esquema '+c,label))return '';
+ return '<div><b>E'+esc(c)+'</b>'+esc(label)+'</div>'
+ }).join(''),'lexNames');
+ add(4,Object.entries(syms).map(([k,v])=>match(k,v,symWord[k],'Simetría')?'<div><b>'+k+'</b>'+esc(v)+(symWord[k]?' · '+esc(symWord[k])+symDiagram(Number(k)):'')+'</div>':'').join(''),'lexNames');
+ area.innerHTML=out||'<p>Sin resultados. Probá con otro término o código.</p>';
+ const pics=area.querySelectorAll('[data-mini]');
+ if(pics.length)guideAsset(0).then(a=>pics.forEach(el=>{el.src='data:image/jpeg;base64,'+a[Number(el.dataset.mini)-1];el.hidden=false})).catch(()=>{if(pics[0].isConnected)area.insertAdjacentHTML('afterbegin','<p>Miniaturas no disponibles. Podés abrir las técnicas por nombre.</p>')})
+}
+function openTechnique(i,direct=false){
+ if(!guideTech[i])return;
+ if(direct){guideQuery='';guideSection=0;guideScroll=0}
+ const [name,desc,note]=guideTech[i];
+ pop(plateNumber(i)+' · '+name,'<div class="lex"><div class="between lexNav"><button class="subtle" onclick="guideHome(guideSection,true)">‹ Diccionario</button><span><button aria-label="Técnica anterior" onclick="openTechnique('+(i===1?11:i-1)+')">‹</button> '+i+' / 11 <button aria-label="Técnica siguiente" onclick="openTechnique('+(i===11?1:i+1)+')">›</button></span></div><div class="lexDetail"><div id="lexPhoto" role="status">Cargando lámina…</div><div>'+(i===10?'<strong class="lexWarning">Comparación · Vaquerías</strong>':'')+'<p>'+esc(desc)+'</p><h3>En la lámina</h3><p>'+esc(note)+'</p><small>Ilustración interpretativa sin escala. Para medir o confirmar detalles, consultá la fotografía original.</small><button id="lexZoom" hidden onclick="zoomGuide()">Ampliar lámina</button></div></div></div>',true);
+ const node=$('lexPhoto');
+ guideAsset(i).then(src=>{
+ if(!node.isConnected)return;
+ node.innerHTML='<button class="lexFull" aria-label="Ampliar o reducir la lámina" onclick="zoomGuide()"><img alt="'+esc(name)+' · '+esc(note)+'" src="'+src+'"></button>';
+ $('lexZoom').hidden=false
+ }).catch(()=>{if(node.isConnected)node.innerHTML='No se pudo abrir la lámina. <button onclick="openTechnique('+i+')">Reintentar</button>'})
+}
+function zoomGuide(){
+ const wide=$('lexPhoto').parentNode.classList.toggle('large');
+ $('lexZoom').textContent=wide?'Reducir lámina':'Ampliar lámina';
+ $('popup').scrollTop=0
+}
+
+
 function techView(f){
  const help=f.techSource==='Cara'?'<small> · Según la cara '+esc(f.face.toLowerCase())+'</small>':'';
  const edit=editing?'<button class="subtle" onclick="techBox()">Editar técnica</button>':'';
  const details=f.schemes.filter(e=>e.tech.length&&e.tech.join(' + ')!==techText(f)).map(e=>'<small class="variant">E'+esc(e.code)+' · '+esc(e.tech.join(' + '))+'</small>').join('');
- return '<div class="technique"><div class="between"><span class="caption">Técnica</span>'+edit+'</div><strong>'+esc(techText(f)||'Sin registrar')+help+'</strong>'+details+'</div>'
+ return '<div class="technique"><div class="between"><span class="caption">Técnica</span>'+edit+'</div><strong>'+(f.techIds?.length?f.techIds.map(guideLink).join(' + '):'Sin registrar')+help+'</strong>'+details+'</div>'
 }
 function techBox(){
  const f=field(),ids=f.techIds||[],options=[...new Set([...namesTech.slice(1).map((t,i)=>String(i+1)),...ids])];
