@@ -216,6 +216,12 @@ dialog .colorStudio label:not(.chip),dialog .findPanel label:not(.chip){font-siz
 .sVisual{max-width:680px;margin:auto}.lex a{color:#125950}
 @media(max-width:650px){.vSheet{grid-template-columns:1fr;gap:4px}.va{height:110px}.lex .va svg,.va img{height:98px}.lexTile:has(.va) span:last-child{min-height:48px}.vBig svg{height:235px}}
 
+.top7,.jump7,#moves7{display:flex;align-items:center;flex-wrap:wrap;gap:6px}.top7{justify-content:space-between}.top7 strong{font-size:19px;color:#174942}.intro7 button{font-size:14px;padding:7px 10px}
+#moves7 button[aria-pressed=true]{background:#175750;color:white}
+.ex7{display:grid;grid-template-columns:45% 1fr;align-items:center;background:#f9f5ec;gap:14px;margin-top:10px;padding:12px 20px;border-radius:13px}.ex7 svg{width:100%;display:block}.ex7 p{margin:0}.jump7{margin-bottom:12px}.jump7 button{flex:1;background:#eff6f2;color:#154840}
+.family7{border-top:1px solid #dbe3df;margin-top:20px;padding-top:2px;scroll-margin-top:70px}.family7 h3{font-size:20px;color:#174942}.family7 h3 small{margin-left:9px}.family7>.lexGrid{margin-bottom:12px}.family7 .va{height:auto;aspect-ratio:300/160}.family7 .va svg{height:auto;max-height:100%}
+@media(max-width:600px){.ex7{grid-template-columns:1fr;padding:10px;gap:5px}.ex7 svg{height:102px}.jump7 button,#moves7 button{font-size:13px;padding:7px}.family7 h3 small{display:block;margin:4px 0}.intro7 p{font-size:14px}}
+
 
 </style></head><body><header><div class="wrap between"><div class="brand"><svg width="35" height="37" viewBox="0 0 38 38" aria-hidden="true" fill="none" stroke-linejoin="round" stroke-width="2.1"><path d="M3 6 19 17 35 6M3 13 19 24 35 13M3 20 19 31 35 20" stroke="#ffa576"/><path d="M13 5 19 9 25 5M6 27 19 36 32 27" stroke="#e8ecda"/></svg><div>Arqueo Patterns <span>Fragmentos</span></div></div><button id="lexOpen" hidden onclick="guideHome()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.65" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Diccionario</button></div></header><main class="wrap">
 <section id="gate" class="panel"><div class="eyebrow">Arqueo Patterns</div><h1>Registro de fragmentos</h1><p id="message" role="status">Abriendo la colección…</p></section>
@@ -785,22 +791,8 @@ const pencil='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-
 const gridIcon='<svg viewBox="0 0 22 22" stroke="currentColor" fill="none" stroke-width="1.8"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="13" y="3" width="6" height="6" rx="1"/><rect x="3" y="13" width="6" height="6" rx="1"/><rect x="13" y="13" width="6" height="6" rx="1"/></svg>';
 const namesTech=['','Incisión','Incisión y pintura','Pintura o engobe monocromo','Pintura bicolor','Modelado','Impresión','Acanalado','Corrugado','Pastillaje','Pintura tricolor','Peinado'];
 const symWord={16:'Reflexión horizontal',17:'Reflexión con deslizamiento',18:'Rotación de 180°',13:'Reflexión vertical y horizontal',15:'Reflexión vertical',26:'Reflexión, deslizamiento y giro de 180°'};
-function symDiagram(v){
- if([16,17,18].includes(+v))return symmetryStrip(v);
- if(!symWord[v])return '';
- const glyph='<path d="M0 0h12v4H5v8H0Z" fill="#234c46"/><circle cx="10" cy="10" r="1.7" fill="#b84d2a"/>';
- let s='';const place=(x,y,a,b)=>s+='<g transform="translate('+x+' '+y+') scale('+a+' '+b+')">'+glyph+'</g>';
- const line=(x,y,u,w)=>s+='<path d="M'+x+' '+y+'L'+u+' '+w+'" stroke="#ae5530" stroke-width="1.1" stroke-dasharray="3 3"/>';
- for(let i=0;i<4;i++){
-  const x=27+48*i;line(x,3,x,55);
-  if(v==15){place(x-4,20,-1.5,1.5);place(x+4,20,1.5,1.5)}
-  if(v==13){place(x-4,25,-1.25,-1.25);place(x+4,25,1.25,-1.25);place(x-4,33,-1.25,1.25);place(x+4,33,1.25,1.25)}
-  if(v==26){place(x-4,8,-1.2,1.2);place(x+4,8,1.2,1.2);place(x+20,50,-1.2,-1.2);place(x+28,50,1.2,-1.2);if(!i)place(7,50,1.2,-1.2)}
- }
- if(v==13)line(4,29,194,29);
- return '<svg viewBox="0 0 198 58" role="img" aria-label="'+esc(syms[v])+' · '+esc(symWord[v])+'">'+s+'</svg>';
-}
-function symBox(v){pop('Clase '+v+' · '+syms[v],'<div class="bigSym">'+symDiagram(v)+'</div><h3>'+esc(symWord[v])+'</h3><p>El motivo es una referencia de orientación. Los trazos marcan ejes y los puntos entre motivos indican centros de giro.</p>')}
+function symDiagram(v){return pattern(+v,true)}
+function symBox(v){guideSection=4;guideQuery='';guideScroll=0;symmetryPage(+v)}
 function symView(v,caption='Simetría',edit=false){
  return '<div class="symview"><div><div class="caption">'+esc(caption)+'</div>'+(edit?'<select aria-label="Simetría" onchange="field().sym=this.value;render()">'+opt('','Sin registrar',v)+opt('nd','Sin determinar',v)+Object.entries(syms).map(([j,s])=>opt(j,s+' · '+j,v)).join('')+'</select>':'<strong>'+(v?esc(formatSym(v)):'Sin registrar')+'</strong>')+(symWord[v]?'<small>'+esc(symWord[v])+'</small>':'')+'</div>'+(symWord[v]?'<button class="sdraw" aria-label="Ampliar diagrama de simetría" onclick="symBox('+Number(v)+')">'+symDiagram(v)+'</button>':'')+'</div>'
 }
@@ -1003,10 +995,56 @@ function schemeIcon(n){return `<img alt="Esquema ${n}" loading="lazy" src="../..
 function schemePage(n){
  entry('Esquemas','E'+n+' · '+(schemeData[n-1]||'Sin nombre'),`<button class="expandE" title="Ampliar o reducir" onclick="this.classList.toggle('expanded')">${schemeIcon(n)}</button><div class="between lexNav"><small>Arqueo Patterns · Piezas enteras · Tocá el dibujo para ampliar</small><span><button aria-label="Anterior" onclick="schemePage(${n===1?37:n-1})">‹</button>${n} / 37<button aria-label="Siguiente" onclick="schemePage(${n===37?1:n+1})">›</button></span></div>`)
 }
-function symmetryPage(i,show=true){
- const head=i<13?'Diseño finito':i<20?'Banda · Un eje de repetición':'Plano · Dos direcciones de repetición';
- entry('Diccionario',(i===37?'Referencia':('Clase '+i))+' · '+symIndex[i],`<div class="sVisual">${pattern(i,show)}</div><div class="between lexNav"><h3>${head}</h3><span><button aria-label="Anterior" onclick="symmetryPage(${i===1?37:i-1})">‹</button><button aria-label="Siguiente" onclick="symmetryPage(${i===37?1:i+1})">›</button></span></div><p>${tip(i)}</p>${i<19&&![7,17].includes(i)?`<button onclick="symmetryPage(${i},${!show})">${show?'Ocultar':'Mostrar'} guías</button> `:''}<small>Motivo didáctico. ${i<19&&![7,17].includes(i)?'Las líneas señalan espejos y los puntos indican algunos centros de giro. ':''}Ver ${paperLink}, figs. 6 a 9.</small>`)
+const unit7="M-6.5 -8h.82V8h-.82ZM-3.36 -8h.82V8h-.82ZM-.76 -8H6.75L-.76 .98ZM-.56 -.1H6.95L-.56 8.88Z";
+const group7=['Finitas','Unidimensionales','Bidimensionales'];
+const explain7=['El diseño se organiza alrededor de un centro, sin traslación periódica. Las clases c tienen solo giros y las d también presentan espejos. Se muestran los órdenes 1 a 6 del registro.','Una traslación repetida en una dirección genera una banda. Puede haber espejos paralelos o perpendiculares a la banda, deslizamientos y medios giros.','Dos traslaciones independientes cubren el plano. Las direcciones pueden ser oblicuas. Cada dibujo muestra un recorte de una red que continúa más allá del marco.'];
+const four7=[
+ ['Traslación','Se desplaza el motivo una distancia fija en una dirección. Las líneas quedan del mismo lado y los triángulos conservan su orientación.'],
+ ['Reflexión','El eje actúa como espejo. Cada punto y su imagen quedan a igual distancia del eje, en lados opuestos. Mirá dónde quedan las dos líneas.'],
+ ['Rotación','El motivo gira alrededor de un punto. Acá se muestra un medio giro de 180°. Cambian de lado las líneas y se invierte la dirección de las puntas.'],
+ ['Reflexión con deslizamiento','Primero se refleja el motivo. Luego se desplaza la imagen en paralelo al eje. La silueta intermedia muestra el primer paso.']
+];
+let operation7=0;
+function example7(k){
+ const glyph=(x,y,sx,sy,ink)=>`<path fill="${ink}" transform="translate(${x} ${y}) scale(${sx*2.45} ${sy*2.45})" d="${unit7}"/>`;
+ const arrow=(x,y,u)=>`<path d="M${x} ${y}H${u}m-6 -4l6 4 -6 4" fill="none" stroke="#a44223" stroke-width="1.8"/>`;
+ const line=d=>`<path d="${d}" stroke="#336e79" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+ const left=glyph(57,k===3?27:56,1,1,'#21463f');
+ const right=glyph(213,k===3?85:56,k===1||k===2?-1:1,k>1?-1:1,'#b44b26');
+ let guide=[arrow(91,56,177),line('M135 4V108')+line('M83 56H187'),
+ '<path d="M87 55a48 48 0 0 1 96 0l-5 -6m5 6 4 -7" stroke="#a44223" stroke-width="1.6" fill="none"/><circle cx="135" cy="56" r="3" fill="#21463f"/><text x="135" y="77" text-anchor="middle" font-size="12">180°</text>',
+ line('M10 56H260')+glyph(57,85,1,-1,'#becac3')+arrow(85,85,183)][k];
+ return `<svg viewBox="0 0 270 112" role="img" aria-label="E7 · ${four7[k][0]}">${guide+left+right}</svg>`
 }
+function change7(k){
+ operation7=k;
+ $('demo7').innerHTML=example7(k);$('caption7').textContent=four7[k][1];
+ document.querySelectorAll('#moves7 button').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===k)))
+}
+function intro7(){
+ return `<section class="intro7"><div class="top7"><strong>Los cuatro movimientos fundamentales</strong><button onclick="guideScroll=$('popup').scrollTop;schemePage(7)">Ver E7 completo ↗</button></div>
+ <p>Partimos de dos líneas paralelas y dos triángulos del esquema 7 de tradición San Francisco. El verde indica el motivo inicial y el terracota, su imagen.</p>
+ <div id="moves7">${four7.map(([name],i)=>`<button aria-pressed="${operation7===i}" onclick="change7(${i})">${name}</button>`).join('')}</div>
+ <div class="ex7"><div id="demo7">${example7(operation7)}</div><p id="caption7" aria-live="polite">${four7[operation7][1]}</p></div>
+ <p>Los movimientos se combinan en torno a centros y ejes de distintas orientaciones. Para distinguir las tres familias, contá las direcciones independientes de traslación.</p>
+ <div class="jump7">${group7.map((g,i)=>`<button onclick="$('family7${i}').scrollIntoView({block:'start'})">${g} ↓</button>`).join('')}</div>
+ <small>Ejercicio con el E7. Las combinaciones ilustran posibilidades geométricas y no indican su presencia en la muestra. ${paperLink} · figs. 5 a 9.</small></section>`
+}
+function symList7(add,match){
+ const groups=group7.map((g,j)=>{
+ const tile=Object.keys(symIndex).map(Number).filter(i=>(i<13?0:i<20?1:2)===j&&i!==34&&match(i===33?'33 34':i===37?'':i,symIndex[i],g,symGroup(i),'E7 Simetría',tip(i),symWord[i])).map(i=>visualTile(`symmetryPage(${i})`,pattern(i),i===37?'Ref.':i===33?'33 / 34':String(i),symIndex[i])).join('');
+ return tile?`<section id="family7${j}" class="family7"><h3>${g} <small>${['Sin traslación','Una dirección','Dos direcciones'][j]}</small></h3><p>${explain7[j]}</p><div class="lexGrid">${tile}</div>${j===2?'<small>La base conserva p3 en 33 y 34. Se incluye p4m como referencia sin código.</small>':''}</section>`:''
+ }).join('');
+ const landing=!norm(guideQuery)||match('E7 movimientos fundamentales traslación reflexión rotación deslizamiento espejado');
+ add(4,(landing?intro7():'')+groups)
+}
+function symmetryPage(i,show=true){
+ const g=i<13?0:i<20?1:2;
+ const seq=Object.keys(symIndex).map(Number).filter(n=>n!==34&&(n<13?0:n<20?1:2)===g),pos=seq.indexOf(i===34?33:i);
+ const toggle=i<19&&![7,17].includes(i);
+ entry('Diccionario',(i===37?'Referencia':('Clase '+(i===33||i===34?'33 / 34':i)))+' · '+symIndex[i],`<div class="sVisual">${pattern(i,show)}</div><div class="between lexNav"><h3>${group7[g]}</h3><span><button aria-label="Anterior" onclick="symmetryPage(${seq[(pos+seq.length-1)%seq.length]})">‹</button>${pos+1} / ${seq.length}<button aria-label="Siguiente" onclick="symmetryPage(${seq[(pos+1)%seq.length]})">›</button></span></div><p>${tip(i)}</p>${toggle?`<button onclick="symmetryPage(${i},${!show})">${show?'Ocultar':'Mostrar'} guías</button> `:''}<small>${toggle&&show?'Las líneas indican espejos y los puntos señalan algunos centros de giro. ':''}Ejercicio con la unidad del E7 · ${paperLink}, figs. 5 a 9.</small>`)
+}
+
 function visuals(add,match){
  const include=i=>guideSection===i||guideQuery;
  if(include(5))add(5,formData.map(([name,type,s,h],i)=>match(name,type,s,h)?visualTile(`formPage(${i},-1,${i===5})`,vesselIcon(i,-1,i===5),'',name):'').join(''),'lexGrid');
@@ -1019,11 +1057,7 @@ function visuals(add,match){
  add(3,schemeData.map((t,j)=>{let n=j+1;return match('E'+n,'Esquema '+n,t,used.get(String(n)))?visualTile(`schemePage(${n})`,schemeIcon(n),'E'+n,t||'Sin nombre'):''}).join(''),'lexGrid');
  add(3,[...used].filter(([c,t])=>!(+c>=1&&+c<=37)&&match('E'+c,t)).map(([c,t])=>`<p>E${esc(c)} · ${esc(t)} · Sin SVG en piezas enteras</p>`).join(''));
  if(!include(4))return;
- let groups=['Finitos','Bandas','Planos'].map((g,j)=>{
- let tiles=Object.keys(symIndex).map(Number).filter(i=>symGroup(i)===g&&i!==34&&match(i===33?'33 34':i===37?'':i,symIndex[i],g,'Simetría',tip(i),symWord[i])).map(i=>visualTile(`symmetryPage(${i})`,pattern(i),i===37?'Ref.':i===33?'33 / 34':String(i),symIndex[i])).join('');
- return tiles?`<h3>${['Finitos · Un centro','Bandas · Una dirección','Planos · Dos direcciones'][j]}</h3><div class="lexGrid">${tiles}</div>`:''
- }).join('');
- add(4,groups?`<small>Diagramas didácticos según ${paperLink} · Washburn y Crowe. Se conserva p3 en 33 y 34. Se incluye p4m sin asignarle código.</small>`+groups:'')
+ symList7(add,match)
 }
 
 const symTips=[...Array(13),
@@ -1056,18 +1090,18 @@ const symIndex={...syms,37:'p4m'},symGroup=i=>i<13?'Finitos':i<20?'Bandas':'Plan
 function tip(i){
  if(i>12)return symTips[i];
  const n=(i-1)%6+1;
- return (n===1?'Solo el giro completo conserva el motivo.':'El motivo coincide cada '+(360/n)+'°. ')+(i<=6?' Tiene '+n+(n===1?' eje de reflexión.':' ejes de reflexión.'):' No tiene ejes de reflexión.')
+ return (n===1?'El único giro que conserva el motivo es la vuelta completa.':'El motivo coincide cada '+(360/n)+'°. ')+(i<=6?' Tiene '+n+(n===1?' eje de reflexión.':' ejes de reflexión.'):' No tiene ejes de reflexión.')
 }
 function pattern(i,show=false){
  let art='',marks='';
- const put=(x,y,r=0,m=1,z=1)=>art+='<path transform="translate('+x+' '+y+') rotate('+r+') scale('+z+' '+m*z+')" d="M-6 -8H5L1 -3H-2V3H6V8H-6Z"/>';
+ const put=(x,y,r=0,m=1,z=1)=>art+='<path transform="translate('+x+' '+y+') rotate('+r+') scale('+z+' '+m*z+')" d="'+unit7+'"/>';
  const line=(x,y,a,b)=>marks+='<path d="M'+x+' '+y+'L'+a+' '+b+'"/>';
  const pt=(x,y)=>marks+='<circle cx="'+x+'" cy="'+y+'" r="2.2" fill="#a63715"/>';
  if(i<=12){
  const n=(i-1)%6+1;
  for(let j=0;j<n;j++){
  let a=j*360/n,t=a*Math.PI/180;
- const draw=(side)=>{let b=t+(i<=6?side*Math.PI/(2*n):0);put(150+48*Math.cos(b),78+48*Math.sin(b),b*180/Math.PI,side,n>4?.96:1.24)};
+ const draw=(side)=>{let b=t+(i<=6?side*Math.PI/(2*n):0);put(150+(n===1?39:48)*Math.cos(b),78+(n===1?39:48)*Math.sin(b),b*180/Math.PI,side,n===1?1.95:n>4?1.11:1.38)};
  draw(1);if(i<=6){draw(-1);if(j*2<n||n%2)line(150-72*Math.cos(t),78-72*Math.sin(t),150+72*Math.cos(t),78+72*Math.sin(t))}
  } if(n>1)pt(150,78)
  }else if(i<20){
@@ -1103,7 +1137,7 @@ function pattern(i,show=false){
  const angle=i===31?0:i===35?15:i===37?22.5:18;
  for(let j=0;j<n;j++){
  const rot=360*j/n;
- function radial(t,m,shift=0){let w=t*Math.PI/180;p(shift+.285*Math.cos(w),shift+.285*Math.sin(w),t,m,i===35?.57:.72)}
+ function radial(t,m,shift=0){let w=t*Math.PI/180;p(shift+.285*Math.cos(w),shift+.285*Math.sin(w),t,m,i===35?.50:.69)}
  radial(rot+angle,1);
  if([31,32,35,37,29].includes(i))radial(rot-angle+(i===31?60:0),-1,i===29?.5:0)
  }
