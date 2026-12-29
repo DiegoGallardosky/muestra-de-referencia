@@ -836,7 +836,7 @@ async function additional(base){
    const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},base,bytes.slice(12));
    return JSON.parse(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).text())
  };
- return Promise.all([unpack(['cierre/focus0']),unpack(['cierre/extend0']),unpack(Array.from({length:17},(_,i)=>'cierre/media'+i)),unpack(['records']),unpack(Array.from({length:7},(_,i)=>'views'+i))]);
+ return Promise.all([unpack(['cierre/review0']),unpack(['cierre/extend0']),unpack(Array.from({length:17},(_,i)=>'cierre/media'+i)),unpack(['records']),unpack(Array.from({length:7},(_,i)=>'views'+i))]);
 }
 async function grow(source,base){
  const [focus,plus,images,annex,media]=await additional(base);
