@@ -234,12 +234,12 @@ dialog .colorStudio label:not(.chip),dialog .findPanel label:not(.chip){font-siz
 "use strict";
 const $=id=>document.getElementById(id), esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const opt=(x,t,v)=>'<option value="'+esc(x)+'" '+(String(x)===String(v)?'selected':'')+'>'+esc(t)+'</option>';
-const shapes=['','Escudilla','Botella','Cántaro ovoide','Olla'],firing=['','Oxidante','Reductora','Mixta'],cd={1:'Borde externo',2:'Cuerpo externo',3:'Borde interno',4:'Cuerpo interno',5:'Base',6:'Asa',13:'Cuerpo superior',14:'Asa',15:'Cuerpo externo de la botella',16:'Cuello',17:'Borde',18:'Borde',19:'Asa',20:'Cuerpo superior',21:'Cuerpo',22:'Cuello',27:'Borde',28:'Asa',29:'Cuerpo superior',30:'Cuerpo',31:'Cuello'};
+const shapes=['','Escudilla','Botella','Cántaro ovoide','Olla','Forma X','Fragmento de tubo de pipa','Forma sin código'],firing=['','Oxidante','Reductora','Mixta'],cd={0:'Sector sin especificar',1:'Borde externo',2:'Cuerpo externo',3:'Borde interno',4:'Cuerpo interno',5:'Base',6:'Asa',13:'Cuerpo superior',14:'Asa',15:'Cuerpo externo de la botella',16:'Cuello',17:'Borde',18:'Borde',19:'Asa',20:'Cuerpo superior',21:'Cuerpo',22:'Cuello',27:'Borde',28:'Asa',29:'Cuerpo superior',30:'Cuerpo',31:'Cuello'};
 const catalog={1:'Cruz del sur',2:'Enrejado',3:'Panel pintado',4:'Líneas verticales',5:'Triángulos',6:'Triángulos complejos',7:'Líneas paralelas con triángulos',8:'Chevrones',22:'Opuesto',27:'Acanalado',28:'Impresión dactilar',30:'Peinado',31:'Corrugado',34:'Borde',9:'Cassette',10:'Rombos',15:'Greca escalonada',18:'Piel de quirquincho',19:'Rombos complejos',20:'Espiga',28:'Impresión dactilar',30:'Peinado',31:'Corrugado',39:'Esquema 39'};
 const syms={1:'d1',2:'d2',3:'d3',4:'d4',5:'d5',6:'d6',7:'c1',8:'c2',9:'c3',10:'c4',11:'c5',12:'c6',13:'pmm2',14:'pma2',15:'pm11',16:'p1m1',17:'p1a1',18:'p112',19:'p111',20:'cm',21:'pm',22:'pg',23:'p1',24:'pmm',25:'cmm',26:'pmg',27:'pgg',28:'p2',29:'p4g',30:'p4',31:'p3m1',32:'p31m',33:'p3',34:'p3',35:'p6m',36:'p6'};
 const techniques=['Incisión','Pintura','Engobe','Acanalado','Modelado','Impresión','Corrugado','Peinado','Pastillaje'];
 const colors={'Rojo':'#aa4435','Ante':'#ddbd8d','Negro':'#302e2d','Blanco':'#f6f4ed','Gris':'#8a8982','Ocre':'#bf843c','Rosado':'#d69387','Castaño':'#865438','Naranja':'#d57432'};
-const codeOf=c=>'CD'+c, internal=c=>[3,4].includes(c),sideOf=c=>internal(c)?'Interior':'Exterior', formatSym=v=>v==='nd'?'Sin determinar':v?syms[v]+' · '+v:'Elegir clase';
+const codeOf=c=>c?'CD'+c:'Sin CD', internal=c=>[3,4].includes(c),sideOf=c=>internal(c)?'Interior':'Exterior', formatSym=v=>v==='nd'?'Sin determinar':v?syms[v]+' · '+v:'Elegir clase';
 const uid=()=>crypto.randomUUID();
 function blank(c){return {id:uid(),cd:c,face:sideOf(c),sectors:[],sym:'',schemes:[],colors:[],lines:'',three:'',points:'',paint:'',extra:[],techIds:[],techSource:'Edición'}}
 // SVG de referencia. Los campos controlan la lectura del dibujo, sin escribir atributos morfológicos.
@@ -468,6 +468,7 @@ function vesselDiagram(a){
 
 function diagram(){
  const piece=rec();
+ if(piece.shape>4)return '<div class="caption">'+esc(shapes[piece.shape])+'</div>';
  if(piece.shape===3)return jarGuide(piece);
  if(foldField(piece)&&!piece.fields.some(f=>f.cd===31))return foldedMap(piece);
  if(piece.shape===4)return vesselDiagram(piece);
@@ -526,7 +527,7 @@ function fieldOpts(){
 function updatePlace(){field().face=$('face').value;field().sectors=[...new Set($('sectors').value.split(',').map(s=>s.trim()).filter(Boolean))];done()}
 function removeField(){pop('Quitar campo','<p>Se retirará '+esc(cd[field().cd])+' y lo que hayas agregado a esta tarjeta.</p>'+buttons('rec().fields.splice(chosen,1);chosen=0;done()','Quitar'))}
 function addField(initial){
- const codes=guideCodes[rec().shape];
+ const codes=guideCodes[rec().shape]||[0];
  const c=initial||codes.find(j=>!rec().fields.some(f=>f.cd===j))||codes[0];
  pop('Agregar campo','<p>'+shapes[rec().shape]+' · Fragmento '+n+'</p><label>Campo decorativo<select id="newCD" onchange="$(\'side\').value=sideOf(+this.value)">'+codes.map(x=>opt(x,codeOf(x)+' · '+cd[x],c)).join('')+'</select></label><label>Cara<select id="side">'+['Exterior','Interior'].map(x=>opt(x,x,sideOf(c))).join('')+'</select></label><p>Si repetís un tipo de campo se crea otro registro independiente.</p>'+buttons('newField()','Agregar campo'))
 }
@@ -768,7 +769,7 @@ async function loadBundle(){
  if(!problem&&route.get('vista')==='diccionario'){
  const id=Number(route.get('tecnica'));if(guideTech[id])openTechnique(id,true);else guideHome(({formas:5,campos:2,esquemas:3,simetrias:4,registro:1})[route.get('seccion')]||0)
  }
- if(!problem&&route.get('vista')==='color')paintBox();if(!problem&&route.get('vista')==='galeria')gallery();
+ if(!problem&&route.get('vista')==='color')paintBox(field()?0:1);if(!problem&&route.get('vista')==='galeria')gallery();
  if(!problem&&new URLSearchParams(location.search).get('vista')==='dibujo')openDrawing();
  if(location.search.includes('auditoria=1')&&!problem)auditList();if(problem)pop('Copia local','<p>No se pudieron leer todos los cambios de este navegador. Se muestra la versión original en las fichas afectadas.</p>')
  }catch(e){$('message').textContent=ok?'No se pudo completar la carga de la colección. Revisá tu conexión y volvé a abrir el enlace.':(e.name==='OperationError'?'No se pudo abrir con este enlace. Revisá que esté completo, incluida la parte después de #.':'No se pudo cargar la colección. Revisá la conexión y volvé a abrir el enlace.');}
@@ -802,6 +803,25 @@ async function initClips(hk){
  const k=await crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:iv,info:new TextEncoder().encode('AP display 1')},hk,{name:'AES-GCM',length:256},false,['decrypt']);
  windowsByFile=JSON.parse(textOf(await crypto.subtle.decrypt({name:'AES-GCM',iv},k,data.subarray(12))));
 }
+function pipeRef(){
+return '<svg viewBox="0 0 410 206" class="sherd" role="img" aria-label="Referencia sin escala de un fragmento de tubo de pipa liso con conducto visible"><defs><linearGradient id="tubeShade" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#ad8161"/><stop offset=".18" stop-color="#e1bf95"/><stop offset=".48" stop-color="#c3956c"/><stop offset=".86" stop-color="#815539"/><stop offset="1" stop-color="#533829"/></linearGradient></defs><g transform="rotate(-12 205 103)" stroke-linejoin="round"><path fill="url(#tubeShade)" stroke="#3a281e" stroke-width="2" d="M81 55L271 47L302 46L311 51L323 50L335 60L332 74L344 84L340 94L345 104L337 122L338 136L324 144L312 154L290 151L280 157L80 151Z"/><path fill="#d4a97f" stroke="#714b33" stroke-width="2" d="M81 55L94 58L106 70L112 94L108 124L100 143L80 151L66 143L57 121L55 95L59 79L68 61Z"/><ellipse cx="83" cy="103" rx="16" ry="30" fill="#513521"/><ellipse cx="86" cy="104" rx="13" ry="28" fill="#201710"/><path d="M69 61L81 55L95 59L105 71" stroke="#f6dfbc" stroke-width="2" fill="none"/></g></svg>'
+}
+function extraM2(source,plus,images){
+ if(plus.more.length!==150||plus.raw.length!==251)throw Error('Lote incompleto');
+ Object.assign(windowsByFile,images.masks);
+ for(const [file,path] of Object.entries(plus.contours))windowsByFile[file][5]=path;
+ audit.push(['Revisión de campos y técnicas',plus.audit]);
+ for(let a of source.items){
+ if(a.original===94)a.originalChange='Cuerpo superior CD20 según la corrección del Excel. Impresión en el borde y corrugado en el cuerpo superior.';
+ if(a.original===100)a.originalChange='Cuerpo superior CD20 según revisión del autor. Borde impreso y cuerpo superior peinado.';
+ }
+ for(let a of plus.more){
+ const shared=a.sharedFrom===148;
+ a.photos=(images.images[shared?148:a.original]||[]).map(p=>({...p,id:shared?plus.mediaIDs[a.original]:p.id,fragmentId:a.id}));
+ source.items.push(a)
+ }
+ source.rows=plus.raw
+}
 function photoWindow(p,angle=0){
  const [dw,dh,sw,sh,r,path,cx,cy,w,h]=windowsByFile[p.file],id='cut'+(++clipSerial);
  const turned=angle%180!==0,dx=(turned?h:w)*1.13,dy=(turned?w:h)*1.13;
@@ -815,10 +835,10 @@ async function additional(base){
    const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},base,bytes.slice(12));
    return JSON.parse(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).text())
  };
- return Promise.all([unpack(['records']),unpack(Array.from({length:7},(_,i)=>'views'+i))]);
+ return Promise.all([unpack(['cierre/extend0']),unpack(Array.from({length:17},(_,i)=>'cierre/media'+i)),unpack(['records']),unpack(Array.from({length:7},(_,i)=>'views'+i))]);
 }
 async function grow(source,base){
- const [annex,media]=await additional(base);
+ const [plus,images,annex,media]=await additional(base);
  if(source.items.length!==30||annex.data.length!==70||annex.rows.length!==101)throw Error('Datos');
  audit=annex.audit;baseline=structuredClone(source.items.map(({photos,...a})=>a));
  Object.assign(windowsByFile,media.masks);
@@ -833,8 +853,8 @@ async function grow(source,base){
   a.photos=(media.images[a.original]||[]).map(p=>({...p,fragmentId:a.id}));
   source.items.push(a)
  }
- source.rows=annex.rows;
- for(const [j,a] of source.items.entries())if(a.original!==j+1||a.photos.some(p=>p.fragmentId!==a.id||!windowsByFile[p.file])||a.fields.some(f=>f.fragmentId!==a.id||!f.techIds?.length||f.schemes.some(e=>e.fieldId!==f.id)))throw Error('Vínculo')
+ extraM2(source,plus,images);
+ for(const [j,a] of source.items.entries())if(a.original!==j+1||a.photos.some(p=>p.fragmentId!==a.id||!windowsByFile[p.file])||a.fields.some(f=>f.fragmentId!==a.id||!Array.isArray(f.techIds)||f.schemes.some(e=>e.fieldId!==f.id)))throw Error('Vínculo')
 }
 function mergeLocal(saved,base,j){
  const old=baseline[j];const item={...base,...saved,red:base.red,redCells:base.redCells,originType:base.originType,originalChange:base.originalChange,note:base.note};
@@ -1213,7 +1233,7 @@ function filterGrid(){
  const k=visibleHits[j],i=j+1;if(k<0)return '';
  const selected=filters.color||filters.tech||filters.scheme||filters.field||filters.side||filters.sym;
  const band=byName(selected?a.fields[k].colors:a.fields.flatMap(f=>f.colors)),chip=band.length?'<span class="gBeads" title="'+esc(band.join(' · '))+'">'+band.map(spot).join('')+'</span>':'';
- return '<button class="'+(i===n?'active':'')+'" onclick="chooseHit('+i+')" '+(compareFrom===i?'disabled':'')+' aria-label="Fragmento '+i+'"><span class="faceThumb">'+(photos[j].length?photoWindow(photos[j][0]):'<span class="noTiny">Sin foto</span>')+chip+'</span><b class="'+(a.red?'redBadge':'')+'">'+i+'</b><small>'+esc(shapes[a.shape])+(selected?' · '+codeOf(a.fields[k].cd):'')+'</small></button>'
+ return '<button class="'+(i===n?'active':'')+'" onclick="chooseHit('+i+')" '+(compareFrom===i?'disabled':'')+' aria-label="Fragmento '+i+'"><span class="faceThumb">'+(photos[j].length?photoWindow(photos[j][0]):a.sharedFrom===240?pipeRef():'<span class="noTiny">Sin foto</span>')+chip+'</span><b class="'+(a.red?'redBadge':'')+'">'+i+'</b><small>'+esc(shapes[a.shape])+(selected?' · '+codeOf(a.fields[k].cd):'')+'</small></button>'
  }).join('')||'<p class="noResults">No hay coincidencias. Probá quitar un filtro.</p>'
 }
 function chooseHit(i){
@@ -1224,7 +1244,7 @@ function chooseHit(i){
 function comparePieces(a,b){
  function column(i){
   const d=items[i-1],p=photos[i-1];
-  return '<article><div class="pairPhotos">'+(p.length?p.map(t=>photoWindow(t)).join(''):'Sin foto')+'</div><div class="pairBody"><button class="subtle" onclick="compareFrom=null;go('+i+')">Fragmento '+i+' ↗</button><div>'+esc(formName(d))+'</div>'+
+  return '<article><div class="pairPhotos">'+(p.length?p.map(t=>photoWindow(t)).join(''):d.sharedFrom===240?pipeRef():'Sin foto')+'</div><div class="pairBody"><button class="subtle" onclick="compareFrom=null;go('+i+')">Fragmento '+i+' ↗</button><div>'+esc(formName(d))+'</div>'+
   sides.filter(t=>d.surfaceHues[t].length).map(t=>'<div class="pairBase">'+t+' · '+d.surfaceHues[t].map(x=>swatchLine(x)).join('')+'</div>').join('')+
   d.fields.map(f=>'<div class="pairField"><b>'+codeOf(f.cd)+' · '+esc(f.name||cd[f.cd])+'</b><small>'+esc(f.face)+'</small><div>'+esc(techText(f))+'</div><div>'+f.schemes.map(e=>'E'+esc(e.code)).join(' · ')+(f.sym?' · '+esc(formatSym(f.sym)):'')+'</div>'+f.colors.map(x=>swatchLine(x,f)).join('')+(f.noPigment?'<small>Sin color añadido</small>':'')+'</div>').join('')+'</div></article>'
  }
@@ -1289,17 +1309,17 @@ function showMotif(e,j){
 
 function input(label,id,val){return '<label>'+label+'<input id="'+id+'" value="'+esc(val)+'"></label>'}
 function editBase(){
- const a=rec();pop('Datos del fragmento','<div class="split"><label>Forma<select id="pieceType">'+[1,2,3,4].map(k=>opt(k,shapes[k],a.shape)).join('')+'</select></label><label>Cocción<select id="fire">'+[1,2,3].map(k=>opt(k,firing[k],a.fire)).join('')+'</select></label></div><div class="split">'+input('Sigla','sigla',a.sigla)+input('Grosor','thick',a.thick)+input('Sector de origen','area',a.area)+input('Grupo','group',a.group)+'</div><p>La apertura se actualiza según la forma. Si cambiás la forma, revisá los campos asociados.</p>'+buttons('applyBase()'))
+ const a=rec();pop('Datos del fragmento','<div class="split"><label>Forma<select id="pieceType">'+[1,2,3,4,5,6,7].map(k=>opt(k,shapes[k],a.shape)).join('')+'</select></label><label>Cocción<select id="fire">'+opt('','Sin registro',a.fire)+[1,2,3].map(k=>opt(k,firing[k],a.fire)).join('')+'</select></label></div><div class="split">'+input('Sigla','sigla',a.sigla)+input('Grosor','thick',a.thick)+input('Sector de origen','area',a.area)+input('Grupo','group',a.group)+'</div><p>La apertura se actualiza según la forma. Si cambiás la forma, revisá los campos asociados.</p>'+buttons('applyBase()'))
 }
 function applyBase(){let a=rec();a.shape=+$('pieceType').value;for(let k of ['fire','sigla','thick','area','group'])a[k]=$(k).value;done()}
 function original(){
  let r=rows[n],a=defaults[n-1];
- pop('Excel · M2 B-C · '+n,'<p>Fila '+(n+1)+' de la planilla original.</p>'+(a.originalChange?'<div class="tip">'+esc(a.originalChange)+'</div>':'')+'<dl>'+rows[0].map((h,k)=>k===26?'':'<dt>'+(k>=26?'A':'')+String.fromCharCode(65+k%26)+' · '+esc(h)+'</dt><dd>'+(k===1?camera().map(p=>esc(p.file)+' · Objeto de Excel '+esc(p.origin)).join('<br>'):r[k]===''?'<i class="muted">Celda vacía</i>':esc(r[k]))+'</dd>').join('')+'</dl>')
+ pop('Excel · M2 B-C · '+n,'<p>Fila '+(n+1)+' de la planilla original.</p>'+(a.originalChange?'<div class="tip">'+esc(a.originalChange)+'</div>':'')+'<dl>'+rows[0].map((h,k)=>k===26?'':'<dt>'+(k>=26?'A':'')+String.fromCharCode(65+k%26)+' · '+esc(h)+'</dt><dd>'+(k===1?camera().map(p=>esc(p.file)+' · Referencia '+esc(p.origin)).join('<br>'):r[k]===''?'<i class="muted">Celda vacía</i>':esc(r[k]))+'</dd>').join('')+'</dl>')
 }
 function extras(obj,loc){
  return obj.extra.map((x,j)=>editing?'<button class="subtle" onclick="addExtra('+loc+','+j+')">'+esc(x.name)+' · '+esc(x.value)+'</button>':'<p class="extras"><b>'+esc(x.name)+'</b> &nbsp; '+esc(x.value)+'</p>').join('')
 }
-const aperture=a=>({1:'Abierta',2:'Cerrada',3:'Cerrada',4:'Cerrada'})[a.shape]||'';
+const aperture=a=>a.shape===5?'Abierta':({1:'Abierta',2:'Cerrada',3:'Cerrada',4:'Cerrada'})[a.shape]||'';
 function formName(a){
  const heat=firing[a.fire];
  return shapes[a.shape]+(heat?' de cocción '+heat.toLowerCase():'');
@@ -1312,10 +1332,10 @@ function headerInfo(a){
 }
 function showLeft(a){
  const m=(label,value)=>'<div><dt>'+label+'</dt><dd>'+esc(value)+'</dd></div>';
- const photo=!camera().length?'<div class="noPhoto"><div>Fotografía pendiente<small>Fragmento '+n+' · M2 B-C</small></div></div>':camera().map((p,i)=>'<button class="photo" onclick="bigPhoto('+i+')" aria-label="Ampliar fotografía '+(i+1)+'">'+photoWindow(p)+'<span class="zoom">'+zoomIcon+' '+(camera().length===1?'Ampliar':'Foto '+(i+1))+'</span></button>').join('');
- const info='<div class="withShape">'+diagram()+'<div class="spec"><dl>'+m('Sigla',a.sigla)+m('Sector de origen',a.area)+m('Grosor',a.thick)+'</dl>'+(editing?'<button class="subtle" onclick="editBase()">Editar forma y datos</button>':'')+'</div></div>';
+ const photo=a.sharedFrom===240?pipeRef():!camera().length?'<div class="noPhoto"><div>Fotografía pendiente<small>Fragmento '+n+' · M2 B-C</small></div></div>':camera().map((p,i)=>'<button class="photo" onclick="bigPhoto('+i+')" aria-label="Ampliar fotografía '+(i+1)+'">'+photoWindow(p)+'<span class="zoom">'+zoomIcon+' '+(camera().length===1?'Ampliar':'Foto '+(i+1))+'</span></button>').join('');
+ const info='<div class="withShape">'+diagram()+'<div class="spec"><dl>'+m('Sigla',a.sigla)+m('Sector de origen',a.area)+(a.thick?m(a.sharedFrom===148?'Grosor de referencia':'Grosor',a.thick):'')+(a.sharedFrom===148&&rows[n][31]?m('Grosor original',rows[n][31]):'')+'</dl>'+(editing?'<button class="subtle" onclick="editBase()">Editar forma y datos</button>':'')+'</div></div>';
  const other=extras(a,0)+(editing?'<button class="subtle" onclick="addExtra(0)">+ Variable del fragmento</button>':'');
- $('left').innerHTML='<section class="panel photoPanel"><div class="photostage">'+photo+'</div>'+info+surfaceBlock(a)+(other?'<div class="other">'+other+'</div>':'')+'</section>'+
+ $('left').innerHTML='<section class="panel photoPanel"><div class="photostage">'+photo+'</div>'+(a.sharedFrom===240?'<p class="help">Dibujo de referencia · Tubo liso sin escala</p>':a.sharedFrom===148?'<p class="help">Foto de conjunto · 148–175 · Atributos comunes del 148</p>':'')+info+surfaceBlock(a)+(other?'<div class="other">'+other+'</div>':'')+'</section>'+
  (editing||a.observation?'<div class="panel notes"><div class="caption">Observaciones</div>'+(editing?'<textarea rows="5" style="width:100%;margin-top:10px" aria-label="Observaciones" oninput="rec().observation=this.value">'+esc(a.observation)+'</textarea>':'<p class="note">'+esc(a.observation)+'</p>')+'</div>':'');
 }
 function fieldNav(event,i){
@@ -1336,7 +1356,7 @@ function fieldWindows(a){
  const count=a.fields.length;
  let title=count===1?'Campo decorativo':'<span class="total">'+count+'</span> campos decorativos';
  const head='<div class="between sidehead"><h2>'+title+'</h2>'+(editing?'<button class="primary" onclick="addField()">+ Campo</button>':'')+'</div>';
- if(!count)return head;
+ if(!count)return editing?head:'<div class="panel"><h2>Registro de conjunto</h2><p>'+esc(shapes[a.shape])+'</p><small>Sin campos decorativos registrados.</small></div>';
  if(count===1)return head+'<article class="field open"><div class="fieldtop">'+fieldTitle(field())+'</div>'+renderCurrent(field())+'</article>';
  const tabs=a.fields.map((f,i)=>'<button id="tab-'+i+'" class="fieldtop fieldtab" role="tab" aria-selected="'+(i===chosen)+'" aria-controls="pane-'+i+'" tabindex="'+(i===chosen?'0':'-1')+'" onclick="switchField('+i+')" onkeydown="fieldNav(event,'+i+')">'+fieldTitle(f)+'</button>').join('');
  const panes=a.fields.map((f,i)=>'<section id="pane-'+i+'" aria-labelledby="tab-'+i+'" role="tabpanel" tabindex="0" '+(i===chosen?'class="field open">'+renderCurrent(f):'hidden>')+'</section>').join('');
@@ -1377,7 +1397,7 @@ function surfaceInfo(a){
 function render(){
  let a=rec();
  headerInfo(a);panelAudit();
- $('controls').innerHTML=editing?'<button onclick="discard()">Cancelar</button><button class="primary" onclick="keep()">Guardar ficha</button>':'<button class="navi" aria-label="Anterior" onclick="go(n-1)" '+(n===1?'disabled':'')+'>‹</button><button onclick="gallery()" aria-label="Ver los 100 fragmentos">'+gridIcon+n+' de '+items.length+'</button><button class="navi" aria-label="Siguiente" onclick="go(n+1)" '+(n===items.length?'disabled':'')+'>›</button><button class="primary" onclick="startEd()">'+pencil+'Editar</button>';
+ $('controls').innerHTML=editing?'<button onclick="discard()">Cancelar</button><button class="primary" onclick="keep()">Guardar ficha</button>':'<button class="navi" aria-label="Anterior" onclick="go(n-1)" '+(n===1?'disabled':'')+'>‹</button><button onclick="gallery()" aria-label="Ver los fragmentos">'+gridIcon+n+' de '+items.length+'</button><button class="navi" aria-label="Siguiente" onclick="go(n+1)" '+(n===items.length?'disabled':'')+'>›</button><button class="primary" onclick="startEd()">'+pencil+'Editar</button>';
  showLeft(a);
  $('fields').innerHTML=fieldWindows(a)+surfaceInfo(a)+((a.note&&[14,21].includes(n))?'<div class="soft">'+esc(a.note)+'</div>':'');
  $('status').textContent=editing?'Edición local · Guardá los cambios antes de pasar a otra ficha.':a.changed?'Guardado en este navegador · '+new Date(a.changed).toLocaleString('es-AR'):'Los cambios se guardan en este navegador.';
@@ -1500,12 +1520,12 @@ function backup(){
 }
 function csv(){
  const palette=exportHues();
- const data=[['Numero','Sigla','Forma','ID_fragmento','ID_campo','Campo','Cara','Sectores','Esquemas_y_tecnicas','Simetria','Lineas','Tres_lineas','Puntos_incisos','Pintura_en_incisiones','Colores','Observaciones','Fotos','Apertura','Coccion','CD','Codigo_tecnica_campo','Tecnica_campo','Origen_tecnica','Marca_roja','Auditoria_importacion','Sector_origen','Grosor','Grupo_original','Tipo_original','Campo_original','Tecnica_exterior_original','Tecnica_interior_original','Esquemas','Clase_simetria','Tratamiento_exterior','Tratamiento_interior','Variables_fragmento','Variables_campo','Color_exterior_original','Color_interior_original','Superficie_decorada_original','N_campos','Simetria_exterior_original','Simetria_interior_original','Cantidad_colores_ext_original','Cantidad_colores_int_original','Notas_de_migracion','Superficie_exterior','Superficie_interior','N_colores_campo','Clasificacion_cromatica','Estado_color','N_usos_color',...palette.map(h=>'Color_'+norm(h).replace(/ +/g,'_'))]];
+ const data=[['Numero','Sigla','Forma','ID_fragmento','ID_campo','Campo','Cara','Sectores','Esquemas_y_tecnicas','Simetria','Lineas','Tres_lineas','Puntos_incisos','Pintura_en_incisiones','Colores','Observaciones','Fotos','Apertura','Coccion','CD','Codigo_tecnica_campo','Tecnica_campo','Origen_tecnica','Marca_roja','Auditoria_importacion','Sector_origen','Grosor','Grupo_original','Tipo_original','Campo_original','Tecnica_exterior_original','Tecnica_interior_original','Esquemas','Clase_simetria','Tratamiento_exterior','Tratamiento_interior','Variables_fragmento','Variables_campo','Color_exterior_original','Color_interior_original','Superficie_decorada_original','N_campos','Simetria_exterior_original','Simetria_interior_original','Cantidad_colores_ext_original','Cantidad_colores_int_original','Notas_de_migracion','Atributos_desde','Grosor_original','Imagen_de_referencia','Superficie_exterior','Superficie_interior','N_colores_campo','Clasificacion_cromatica','Estado_color','N_usos_color',...palette.map(h=>'Color_'+norm(h).replace(/ +/g,'_'))]];
  items.forEach((a,j)=>{
  const r=rows[j+1],notes=pending(j+1).join(' | ');
  for(let f of a.fields.length?a.fields:[null]){
  const loc=f?(f.name||(a.shape===2&&f.cd===2?'Cuerpo externo de la botella':cd[f.cd])):'';
- data.push([a.original,a.sigla,shapes[a.shape],a.id,f?.id,f?codeOf(f.cd)+' '+loc:'',f?.face,f?.sectors.join(' / '),f?.schemes.map(e=>'E'+e.code+' '+e.label+(e.tech.length?' ['+e.tech.join(' + ')+']':'')).join(' | '),f?.sym?formatSym(f.sym):'',f?.lines,f?.three,f?.points,f?.paint,f?.colors.map(c=>c.color+' '+c.place).join(' | '),a.observation,photos[j].map(p=>p.file).join(' | '),aperture(a),firing[a.fire],f?.cd,f?.techIds.filter(t=>namesTech[t]).join(' / '),techText(f),f?.techSource,a.red?1:0,notes,a.area,a.thick,a.group,r[5],r[8],r[10],r[11],f?.schemes.map(e=>e.code).join(' / '),f?.sym,...a.surface,JSON.stringify(a.extra),JSON.stringify(f?.extra||[]),r[29],r[30],r[24],a.fields.length,r[20],r[21],r[27],r[28],a.originalChange,...hueData(f,a,palette)])
+ data.push([a.original,a.sigla,shapes[a.shape],a.id,f?.id,f?codeOf(f.cd)+' '+loc:'',f?.face,f?.sectors.join(' / '),f?.schemes.map(e=>'E'+e.code+' '+e.label+(e.tech.length?' ['+e.tech.join(' + ')+']':'')).join(' | '),f?.sym?formatSym(f.sym):'',f?.lines,f?.three,f?.points,f?.paint,f?.colors.map(c=>c.color+' '+c.place).join(' | '),a.observation,photos[j].map(p=>p.file).join(' | '),aperture(a),firing[a.fire],f?.cd,f?.techIds.filter(t=>namesTech[t]).join(' / '),techText(f),f?.techSource,a.red?1:0,notes,a.area,a.thick,a.group,r[5],r[8],r[10],r[11],f?.schemes.map(e=>e.code).join(' / '),f?.sym,...a.surface,JSON.stringify(a.extra),JSON.stringify(f?.extra||[]),r[29],r[30],r[24],a.fields.length,r[20],r[21],r[27],r[28],a.originalChange,a.sharedFrom||'',r[31],a.sharedFrom===240?'Ilustración sin escala':a.sharedFrom===148?'Fotografía de conjunto':'',...hueData(f,a,palette)])
  }});
  saveRows(data,'M2BC_Campos.csv')
 }
