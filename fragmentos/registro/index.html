@@ -110,6 +110,9 @@ dl{margin:0}dt{font-size:12px;color:var(--gray);margin-top:10px}dd{margin:0;padd
  .rimPlate figcaption{font-size:13px;padding:1px 0 10px}
  .figure.arGuide .openGuide{left:2px;bottom:2px;padding:5px}.figure.arGuide .openGuide svg{height:13px;width:13px}
 }
+.jarPair .rimMatch{background:#000;aspect-ratio:290/238;max-height:43vh;display:grid;place-items:center}
+.jarPair .rimMatch svg.sherd{max-height:100%;height:100%;width:100%;padding:0;aspect-ratio:290/238;min-height:0}
+
 </style></head><body><header><div class="wrap between"><div class="brand"><svg width="35" height="37" viewBox="0 0 38 38" aria-hidden="true" fill="none" stroke-linejoin="round" stroke-width="2.1"><path d="M3 6 19 17 35 6M3 13 19 24 35 13M3 20 19 31 35 20" stroke="#ffa576"/><path d="M13 5 19 9 25 5M6 27 19 36 32 27" stroke="#e8ecda"/></svg><div>Arqueo Patterns <span>Fragmentos</span></div></div><span class="protected">Acceso por enlace</span></div></header><main class="wrap">
 <section id="gate" class="panel"><div class="eyebrow">Arqueo Patterns</div><h1>Registro de fragmentos</h1><p id="message" role="status">Abriendo la colección…</p></section>
 <div id="app" hidden><div class="between top"><div><div class="eyebrow">Moralito &nbsp; / &nbsp; M2 B-C</div><div class="identity"><h1 id="title"></h1><span id="aperture"></span><span id="redLabel" class="redBadge" hidden>Marca roja</span></div><div class="classline"><span id="kind"></span><span id="fieldCount" class="fieldcount"></span></div></div><nav id="controls" aria-label="Recorrer o editar"></nav></div>
@@ -132,13 +135,13 @@ function blank(c){return {id:uid(),cd:c,face:sideOf(c),sectors:[],sym:'',schemes
 // SVG de referencia. Los campos controlan la lectura del dibujo, sin escribir atributos morfológicos.
 // El perfil es una elección gráfica por pieza, independiente del inventario de sectores decorados.
 // El identificador aleatorio de la ficha permanece dentro de la colección privada.
-const directRims=new Set();
+const directRims=new Set(),shortBands=new Set();
 async function initJarGuides(records){
- const approved=new Set(['73485303930bf45802bd31e64a1e454a0e9e93f99329ae7692f26974ae590413']);
+ const approved=new Set(['19a48bc8cf2ed1783118b85ff222aa9f081aa22633a0ecb4ee807fffdfd585ff','2bb318fcabaf1022012f8811b14600964cbdeb22246b4c412647a0a420ed1e9a','4a2b629c4ca87b1c8207a9b1e46d03339a1b21a4535262b36d77aaf88bca9006','73485303930bf45802bd31e64a1e454a0e9e93f99329ae7692f26974ae590413','97646e6aec6004278847a77eb408de78418cefc63e0c2b578c3ff9eac68c1e3b','97ff76ad3660b8e820c69e7e84a161ded6aafb58164ad10215eb620426e451b6']),narrow=new Set(['19a48bc8cf2ed1783118b85ff222aa9f081aa22633a0ecb4ee807fffdfd585ff','97646e6aec6004278847a77eb408de78418cefc63e0c2b578c3ff9eac68c1e3b']);
  await Promise.all(records.filter(a=>a.shape===3).map(async a=>{
   const tag=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('guia-v1/'+a.id));
   const ref=Array.from(new Uint8Array(tag),v=>v.toString(16).padStart(2,'0')).join('');
-  if(approved.has(ref))directRims.add(a.id)
+  if(approved.has(ref))directRims.add(a.id);if(narrow.has(ref))shortBands.add(a.id)
  }))
 }
 const drawNeck=a=>!directRims.has(a.id)||a.fields.some(f=>f.cd===22);
@@ -164,9 +167,26 @@ function ceramicInk(id){
 function burnish(id,d){
  return '<g pointer-events="none" stroke="none"><path d="'+d+'" fill="url(#'+id+'-v)"/><path d="'+d+'" fill="url(#'+id+'-g)"/></g>'
 }
-function ovoid(a,selected,id,live){
+// Relieve esquemático del corrugado, limitado al campo superior.
+function corrugatedBand(id,d,active,short){
+ let marks='';
+ const shadow=active?'#79351d':'#995737',light=active?'#f7b383':'#fff3d9';
+ for(let j=0;j<(short?1:3);j++){
+  const rx=[75,84,89][j],base=54+j*20;
+  for(let i=-9;i<=9;i++){
+   const ang=(i+(j%2 ? .35 : 0))*.158,ca=Math.cos(ang),sa=Math.sin(ang);
+   const x=146+rx*sa,y=base-11*(1-ca),scale=Math.max(.19,ca)*rx/87;
+   marks+='<g transform="translate('+x+' '+y+') scale('+scale+' '+(short?1.14:1)+') skewX('+(sa*(j===0?27:j===1?17:5)+Math.sin(i*1.3+j)*3-(short?13:0))+')">'+
+   '<path d="M-6 2Q-3-1 6 0C3 6 5 13 2 17Q-1 20-9 18C-3 12-7 9-6 2Z" fill="'+shadow+'" opacity=".25"/>'+
+   '<path d="M-6 3Q-3 0 4 1M-5 4Q-8 10-3 15" stroke="'+light+'" opacity=".9" stroke-width="1.9"/>'+
+   '<path d="M5 2C1 8 7 11 2 16Q0 18-6 17" stroke="'+shadow+'" opacity=".82" stroke-width="1.65"/></g>'
+  }
+ }
+ return '<defs><clipPath id="'+id+'-relief"><path d="'+d+'"/></clipPath></defs><g data-pattern="E31" clip-path="url(#'+id+'-relief)" fill="none" stroke-linecap="round" stroke="none">'+marks+'</g>'
+}
+function ovoid(a,selected,id,live,neck=drawNeck(a)){
  const has=c=>a.fields.some(f=>f.cd===c);
- const neck=drawNeck(a),handles=has(19),upper=has(20);
+ const handles=has(19),upper=has(20)||(!live&&selected===20);
  const label='Cántaro ovoide '+(neck?'con cuello':'sin cuello')+(cd[selected]?' · '+cd[selected]:'');
  const zone=(c,d,tint,attr)=>mapZone(a,c,d,selected,live,tint,attr);
  const rim='M79 28C80 8 212 8 213 28L211 39C207 54 85 54 81 39Z';
@@ -196,9 +216,12 @@ function ovoid(a,selected,id,live){
    art+='<g transform="translate('+x+' '+y+') rotate('+(-16*i/9-7)+') scale('+Math.max(.37,Math.cos(w))+' 1)" stroke="none"><path d="M-3 1Q-3-6 1-5Q4-4 2.5.8Q0 2-3 1Z" fill="#64321f" opacity=".72"/><path d="M-2.8 1Q1 2 2.5-.5" fill="none" stroke="#ffe1bc" opacity=".84" stroke-width="1.2"/></g>'
   }
  }
+ if(!neck&&hasDesign(a,20,31)&&a.fields.some(f=>f.cd===20&&f.techIds?.some(k=>+k===8))){
+  art+=corrugatedBand(id,top,selected===20,shortBands.has(a.id))
+ }
  if(hasDesign(a,20,30)){
   const tone=selected===20?'#73351f':'#956344';
-  art+='<clipPath id="'+id+'-upper"><path d="'+top+'"/></clipPath><g clip-path="url(#'+id+'-upper)" stroke-linecap="round" fill="none" transform="translate(0 '+(neck?30:0)+')">';
+  art+='<clipPath id="'+id+'-upper"><path d="'+top+'"/></clipPath><g data-pattern="E30" clip-path="url(#'+id+'-upper)" stroke-linecap="round" fill="none" transform="translate(0 '+(neck?30:0)+')">';
   for(let i=-23;i<=23;i++){
    const t=i/24,x=146+65*Math.sin(t*1.42),y=55-11*t*t,z=146+85*Math.sin(t*1.42)+10*(1-t*t),ey=112-13*t*t-(i%4===0?3:0);
    const d='M'+x+' '+y+' Q'+(x+(z-x)*.82+3)+' '+(y+23)+' '+z+' '+ey;
@@ -214,10 +237,23 @@ function jarGuide(a){
 }
 function jarDetail(){
  const a=rec(),neck=drawNeck(a);
+ const selected=field()?.cd;
+ if(neck&&!a.fields.some(f=>f.cd===22)&&selected){
+  const sample=(showNeck,name)=>'<figure>'+ovoid(a,selected,showNeck?'withNeck':'noNeck',false,showNeck)+'<figcaption><b>'+name+'</b>'+codeOf(selected)+' · '+esc(cd[selected]||fieldName(field()))+'</figcaption></figure>';
+  pop('Cántaro ovoide · Comparar perfiles','<div class="anatomySheet"><p>El mismo campo en dos perfiles de referencia.</p><div class="jarPair">'+sample(true,'Con cuello')+sample(false,'Sin cuello')+'</div><p class="guideNote">Las dos vistas son esquemáticas. La comparación conserva la clasificación de la ficha.</p></div>',true);
+  return
+ }
+ if(!neck&&a.fields.length===1&&selected===18&&camera().length){
+  const picture='<figure><div class="rimMatch">'+photoWindow(camera()[0])+'</div><figcaption><b>Fragmento '+esc(a.original)+'</b>Vista exterior</figcaption></figure>';
+  const model='<figure>'+ovoid(a,18,'rimMatch',false)+'<figcaption><b>CD18 · Borde</b>'+esc(techText(field()))+'</figcaption></figure>';
+  pop('Cántaro ovoide sin cuello','<div class="anatomySheet"><p>El borde se une directamente al cuerpo.</p><div class="jarPair">'+picture+model+'</div><p class="guideNote">Referencia sin escala. Se destaca el único campo decorativo de la ficha.</p></div>',true);
+  return
+ }
  const panel=(k,desc)=>'<figure>'+ovoid({...a,fields:a.fields.filter(f=>f.cd===18||f.cd===19||f.cd===22||f.cd===k)},k,'compare'+k,false)+'<figcaption><b>'+codeOf(k)+' · '+cd[k]+'</b>'+desc+'</figcaption></figure>';
  const lead=neck?'En este ejemplo, el cuello (CD22) separa el borde del cuerpo.':'El borde (CD18) se une directamente al cuerpo.';
- const title=neck&&!a.fields.some(f=>f.cd===22)?'Guía de campos del cántaro ovoide':'Cántaro ovoide '+(neck?'con cuello':'sin cuello');
- pop(title,'<div class="anatomySheet"><p>'+lead+'</p><div class="jarPair">'+panel(20,'Solo se destaca la parte alta del cuerpo.')+panel(21,'El cuerpo como un solo campo, sin subdividirlo.')+'</div><p class="guideNote">La línea punteada marca el límite de CD20 en el dibujo. Son ejemplos de ubicación sin escala.</p></div>',true)
+ const recorded=a.fields.map(f=>codeOf(f.cd)).join(' y ');
+ const title='Cántaro ovoide '+(neck?'con cuello':'sin cuello');
+ pop(title,'<div class="anatomySheet"><p>'+lead+'</p><div class="jarPair">'+panel(20,'Solo se destaca la parte alta del cuerpo.')+panel(21,'El cuerpo como un solo campo, sin subdividirlo.')+'</div><p class="guideNote">Campos de la ficha '+esc(a.original)+' · '+esc(recorded)+'. La línea punteada delimita CD20. El dibujo indica la ubicación de las marcas, sin reproducir su cantidad exacta.</p></div>',true)
 }
 function foldField(a){
  return a.shape===1&&hasDesign(a,1,34)||a.shape===4&&hasDesign(a,27,34)
