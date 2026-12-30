@@ -223,9 +223,9 @@ dialog .colorStudio label:not(.chip),dialog .findPanel label:not(.chip){font-siz
 @media(max-width:600px){.ex7{grid-template-columns:1fr;padding:10px;gap:5px}.ex7 svg{height:102px}.jump7 button,#moves7 button{font-size:13px;padding:7px}.family7 h3 small{display:block;margin:4px 0}.intro7 p{font-size:14px}}
 
 
-</style></head><body><header><div class="wrap between"><div class="brand"><svg width="35" height="37" viewBox="0 0 38 38" aria-hidden="true" fill="none" stroke-linejoin="round" stroke-width="2.1"><path d="M3 6 19 17 35 6M3 13 19 24 35 13M3 20 19 31 35 20" stroke="#ffa576"/><path d="M13 5 19 9 25 5M6 27 19 36 32 27" stroke="#e8ecda"/></svg><div>Arqueo Patterns <span>Fragmentos</span></div></div><button id="lexOpen" hidden onclick="guideHome()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.65" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Diccionario</button></div></header><main class="wrap">
+.collectionEyebrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.collectionChoice{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none}.collectionChoice select{min-width:126px;max-width:220px;padding:7px 28px 7px 10px;font-weight:600;min-height:34px}.collectionChoice small{white-space:nowrap;font-weight:400;color:#63746e}.findPanel>.collectionChoice{margin-bottom:12px}.collectionEyebrow .collectionChoice small{display:none}</style></head><body><header><div class="wrap between"><div class="brand"><svg width="35" height="37" viewBox="0 0 38 38" aria-hidden="true" fill="none" stroke-linejoin="round" stroke-width="2.1"><path d="M3 6 19 17 35 6M3 13 19 24 35 13M3 20 19 31 35 20" stroke="#ffa576"/><path d="M13 5 19 9 25 5M6 27 19 36 32 27" stroke="#e8ecda"/></svg><div>Arqueo Patterns <span>Fragmentos</span></div></div><button id="lexOpen" hidden onclick="guideHome()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.65" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Diccionario</button></div></header><main class="wrap">
 <section id="gate" class="panel"><div class="eyebrow">Arqueo Patterns</div><h1>Registro de fragmentos</h1><p id="message" role="status">Abriendo la colección…</p></section>
-<div id="app" hidden><div class="between top"><div><div class="eyebrow">Moralito &nbsp; / &nbsp; M2 B-C</div><div class="identity"><h1 id="title"></h1><span id="aperture"></span><span id="redLabel" class="redBadge" hidden>Marca roja</span></div><div class="classline"><span id="kind"></span><span id="fieldCount" class="fieldcount"></span></div></div><nav id="controls" aria-label="Recorrer o editar"></nav></div>
+<div id="app" hidden><div class="between top"><div><div class="eyebrow collectionEyebrow">Moralito <span id="collectionNav"></span></div><div class="identity"><h1 id="title"></h1><span id="aperture"></span><span id="redLabel" class="redBadge" hidden>Marca roja</span></div><div class="classline"><span id="kind"></span><span id="fieldCount" class="fieldcount"></span></div></div><nav id="controls" aria-label="Recorrer o editar"></nav></div>
 <div class="layout"><section class="left" id="left"></section><section id="fields" aria-label="Decoración"></section></div>
 <footer class="between"><div id="status" role="status"></div><div class="row"><button class="subtle" id="review" onclick="openAudit()">Auditoría</button><button class="subtle" onclick="original()">Ver fila de Excel</button><button class="quiet" onclick="backupBox()">Exportar</button></div></footer></div>
 </main>
@@ -731,7 +731,45 @@ function setExtra(loc,idx){
  if(idx===-1)a.push(z);else a[idx]=z;done()
 }
 
+const collections={
+ m2bc:{name:'M2 B-C',count:250,slug:'M2BC',start:100,legacy:true},
+ m43bc:{name:'M43 B-C',count:160,slug:'M43BC',start:1,files:Array.from({length:24},(_,i)=>'m43/data'+i+'.bin')}
+};
+const routeId=new URLSearchParams(location.search).get('conjunto');
+let collectionId=Object.hasOwn(collections,routeId)?routeId:'m2bc',collectionTitle=collections[collectionId].name,originalRows=null;
+const collectionTotal=Object.values(collections).reduce((sum,c)=>sum+c.count,0);
 let n=30,chosen=0,rows=[],defaults=[],items=[],photos=[],editing=false,draft=null,key,storageId,busy=false;
+function collectionChoice(){return '<label class="collectionChoice">Conjunto <select aria-label="Conjunto arqueológico" onchange="switchCollection(this.value)" '+(editing?'disabled':'')+'>'+Object.entries(collections).map(([id,c])=>opt(id,c.name+' · '+c.count,collectionId)).join('')+'</select><small>'+collectionTotal+' registros en Moralito</small></label>'}
+function switchCollection(id){if(editing||busy||id===collectionId||!Object.hasOwn(collections,id))return;const u=new URL(location.href);u.searchParams.set('conjunto',id);u.searchParams.set('vista','galeria');for(const k of ['fragmento','auditoria','tecnica','seccion'])u.searchParams.delete(k);location.href=u.href}
+async function readParts(files){const parts=await Promise.all(files.map(async file=>{const r=await fetch('./'+file,{credentials:'omit',referrerPolicy:'no-referrer'});if(!r.ok)throw Error('Archivo no disponible');return r.arrayBuffer()}));return new Uint8Array(await new Blob(parts).arrayBuffer())}
+async function readCollection(id,base,hk){
+ const meta=collections[id], b=meta.legacy?await getPack():await readParts(meta.files);
+ const unsealed=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},base,b.slice(12));
+ let source=JSON.parse(await new Response(new Blob([unsealed]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+ // Los lotes de fotografías y fichas comparten diccionario, esquema y exportaciones.
+ const hold={windowsByFile,nativeDims,audit,baseline};
+ let localCuts,localDims,localAudit,localBaseline;
+ try{
+  if(meta.legacy){windowsByFile={};nativeDims={};audit=[];baseline=[];await initClips(hk);await grow(source,base);localCuts=windowsByFile;localDims=nativeDims;localAudit=audit;localBaseline=baseline}
+  else {localCuts=source.cuts;localDims=source.native;localAudit=source.audit;localBaseline=[]}
+ }finally{({windowsByFile,nativeDims,audit,baseline}=hold)}
+ if(source.items.length!==meta.count||source.rows.length!==meta.count+1||source.items.some((a,i)=>a.original!==i+1||a.photos.some(p=>p.fragmentId!==a.id||!localCuts[p.file])||a.fields.some(f=>f.fragmentId!==a.id||!Array.isArray(f.techIds)||f.schemes.some(e=>e.fieldId!==f.id))))throw Error('Vínculo de colección');
+ const records=source.items.map(({photos,...r})=>r),pictures=source.items.map(a=>a.photos),localKey=await crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:b.slice(0,12),info:new TextEncoder().encode('AP local v1')},hk,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+ const localStorageId='fragmentos-'+records[0].id+'-',merged=structuredClone(records);let problem=false;
+ await Promise.all(merged.map(async (it,j)=>{
+ try{
+  const prev=localStorage.getItem(localStorageId+it.id);if(!prev)return;
+  const data=un64(prev),raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12),additionalData:new TextEncoder().encode(it.id)},localKey,data.slice(12));
+  const snapshot=JSON.parse(textOf(raw));if(snapshot.id!==it.id)throw Error();merged[j]=mergeLocal(snapshot,it,j,localBaseline);
+ }catch{problem=true}
+ }));
+ for(const a of [...merged,...records]){a.collection=meta.name;prepareHues(a)}
+ return {items:merged,defaults:records,photos:pictures,rows:source.rows,originalRows:source.originalRows||source.rows,key:localKey,storageId:localStorageId,audit:localAudit,baseline:localBaseline,windowsByFile:localCuts,nativeDims:localDims,problem,collectionId:id,collectionTitle:meta.name}
+}
+let accessBase,accessHk;
+function activeCollection(){return {items,defaults,photos,rows,originalRows,key,storageId,audit,baseline,windowsByFile,nativeDims,collectionId,collectionTitle,problem:false}}
+async function allCollections(){const bundles=[];for(const id of Object.keys(collections)){bundles.push(id===collectionId?activeCollection():await readCollection(id,accessBase,accessHk))}if(bundles.some(b=>b.problem))throw Error('Ediciones locales ilegibles');return bundles}
+
 const rec=()=>editing?draft:items[n-1],field=()=>rec().fields[chosen],camera=()=>photos[n-1];
 const un64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),textOf=u=>new TextDecoder().decode(u);
 const b64=b=>{let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(s)};
@@ -744,25 +782,15 @@ async function loadBundle(){
  const bytes=un64(token);
  const base=await crypto.subtle.importKey('raw',bytes,'AES-GCM',false,['decrypt']);
  const hk=await crypto.subtle.importKey('raw',bytes,'HKDF',false,['deriveKey']);
- const b=await getPack();
- const unsealed=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},base,b.slice(12));
- ok=true;
- let source=JSON.parse(await new Response(new Blob([unsealed]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
- await initClips(hk);await grow(source,base);await initJarGuides(source.items);rows=source.rows;photos=source.items.map(a=>a.photos);defaults=source.items.map(({photos,...r})=>r);
- key=await crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:b.slice(0,12),info:new TextEncoder().encode('AP local v1')},hk,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
- storageId='fragmentos-'+defaults[0].id+'-';items=structuredClone(defaults);let problem=false;
- await Promise.all(items.map(async (it,j)=>{
-  try{
-    const prev=localStorage.getItem(storageId+it.id);if(!prev)return;
-    const data=un64(prev),raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12),additionalData:new TextEncoder().encode(it.id)},key,data.slice(12));
-    const snapshot=JSON.parse(textOf(raw));if(snapshot.id!==it.id)throw Error();items[j]=mergeLocal(snapshot,it,j);
-  }catch{problem=true}
- }));
- items.forEach(prepareHues);defaults.forEach(prepareHues);
+ accessBase=base;accessHk=hk;
+ const loaded=await readCollection(collectionId,base,hk);ok=true;
+ ({items,defaults,photos,rows,originalRows,key,storageId,audit,baseline,windowsByFile,nativeDims}=loaded);
+ const problem=loaded.problem;await initJarGuides(items);
+ $('collectionNav').innerHTML=collectionChoice();
  $('gate').hidden=true;$('app').hidden=false;
  const requested=new URLSearchParams(location.search).get('fragmento');
  const start=items.findIndex(a=>String(a.original)===requested);
- go(start<0?100:start+1);
+ go(start<0?collections[collectionId].start:start+1);
  guideKey=crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:new Uint8Array(),info:new TextEncoder().encode('AP Diccionario v1')},hk,{name:'AES-GCM',length:256},false,['decrypt']);
  $('lexOpen').hidden=false;
  const route=new URLSearchParams(location.search);
@@ -858,8 +886,8 @@ async function grow(source,base){
  Object.assign(windowsByFile,focus.cuts);nativeDims=focus.native;
  for(const [j,a] of source.items.entries())if(a.original!==j+1||a.photos.some(p=>p.fragmentId!==a.id||!windowsByFile[p.file])||a.fields.some(f=>f.fragmentId!==a.id||!Array.isArray(f.techIds)||f.schemes.some(e=>e.fieldId!==f.id)))throw Error('Vínculo')
 }
-function mergeLocal(saved,base,j){
- const old=baseline[j];const item={...base,...saved,red:base.red,redCells:base.redCells,originType:base.originType,originalChange:base.originalChange,note:base.note};
+function mergeLocal(saved,base,j,priorRecords=baseline){
+ const old=priorRecords[j];const item={...base,...saved,red:base.red,redCells:base.redCells,originType:base.originType,originalChange:base.originalChange,note:base.note};
  if(old&&saved.observation===old.observation)item.observation=base.observation;
  item.fields=saved.fields.map(f=>{
    const def=base.fields.find(x=>x.id===f.id),prior=old?.fields.find(x=>x.id===f.id);
@@ -1222,7 +1250,7 @@ function gallery(reset=true){
  const fs=items.flatMap(a=>a.fields);
  const bar=facet('Forma','form',items.map(a=>shapes[a.shape]))+facet('Técnica','tech',fs.flatMap(f=>f.techIds.map(techName)))+facet('Esquema','scheme',fs.flatMap(f=>f.schemes.map(e=>'E'+e.code)))+facet('Color decorativo','color',[...byName(fs.flatMap(f=>f.colors)),'Sin registrar','Sin color añadido']);
  const more=facet('Simetría','sym',fs.map(f=>f.sym?formatSym(f.sym):'Sin registrar'))+facet('Campo','field',fs.map(f=>codeOf(f.cd)))+facet('Cara','side',sides)+facet('Superficie','base',byName(items.flatMap(a=>sides.flatMap(k=>a.surfaceHues[k]))));
- pop('Fragmentos · M2 B-C','<div class="findPanel"><div class="findRow"><label>Número<input type="search" inputmode="numeric" placeholder="N.º" aria-label="Número de fragmento" value="'+esc(filters.num)+'" oninput="filters.num=this.value;filterGrid()"></label>'+bar+'</div><details><summary>Más filtros</summary><div class="findRow moreRow">'+more+'</div><label class="chip"><input type="checkbox" '+(filters.exclude?'checked':'')+' onchange="filters.exclude=this.checked;filterGrid()">Excluir las marcas rojas</label></details><div class="between hitInfo"><strong id="hits" aria-live="polite"></strong><button class="subtle" onclick="gallery()">Limpiar</button><button id="compareMode" onclick="setCompare()"></button></div></div><div id="gResults" class="thumbgrid"></div>',true);
+ pop('Fragmentos · '+collectionTitle,'<div class="findPanel">'+collectionChoice()+'<div class="findRow"><label>Número<input type="search" inputmode="numeric" placeholder="N.º" aria-label="Número de fragmento" value="'+esc(filters.num)+'" oninput="filters.num=this.value;filterGrid()"></label>'+bar+'</div><details><summary>Más filtros</summary><div class="findRow moreRow">'+more+'</div><label class="chip"><input type="checkbox" '+(filters.exclude?'checked':'')+' onchange="filters.exclude=this.checked;filterGrid()">Excluir las marcas rojas</label></details><div class="between hitInfo"><strong id="hits" aria-live="polite"></strong><button class="subtle" onclick="gallery()">Limpiar</button><button id="compareMode" onclick="setCompare()"></button></div></div><div id="gResults" class="thumbgrid"></div>',true);
  filterGrid()
 }
 function setCompare(){compareFrom=compareFrom?null:n;filterGrid()}
@@ -1278,7 +1306,7 @@ function symmetryStrip(v){
 let spin=0,level=1,viewer=0;
 function bigPhoto(i){
  viewer=i;spin=0;level=1;
- pop('Fragmento '+n+' · Foto '+(i+1)+' de '+camera().length,'<div id="photoPan" class="pan"><div id="bigFrame" style="flex-shrink:0;margin:auto"></div></div><div class="between" style="margin-top:12px"><div class="row"><button class="quiet" onclick="spin=(spin+90)%360;resizePhoto()">Girar</button><button class="quiet" onclick="level=Math.max(1,level-.5);resizePhoto()" aria-label="Reducir">−</button><button class="quiet" onclick="level=Math.min(4,level+.5);resizePhoto()" aria-label="Ampliar">+</button></div>'+(camera().length===2?'<button class="quiet" onclick="bigPhoto(1-viewer)">Otra vista</button>':'')+'</div><p class="help">'+esc(camera()[i].file)+' · Hoja M2 B-C · Fila '+(n+1)+'</p>',true);
+ pop('Fragmento '+n+' · Foto '+(i+1)+' de '+camera().length,'<div id="photoPan" class="pan"><div id="bigFrame" style="flex-shrink:0;margin:auto"></div></div><div class="between" style="margin-top:12px"><div class="row"><button class="quiet" onclick="spin=(spin+90)%360;resizePhoto()">Girar</button><button class="quiet" onclick="level=Math.max(1,level-.5);resizePhoto()" aria-label="Reducir">−</button><button class="quiet" onclick="level=Math.min(4,level+.5);resizePhoto()" aria-label="Ampliar">+</button></div>'+(camera().length>1?'<button class="quiet" onclick="bigPhoto((viewer+1)%camera().length)">Otra vista</button>':'')+'</div><p class="help">'+esc(camera()[i].file)+' · Hoja '+collectionTitle+' · Fila '+(n+1)+'</p>',true);
  resizePhoto()
 }
 function resizePhoto(){
@@ -1318,8 +1346,8 @@ function editBase(){
 }
 function applyBase(){let a=rec();a.shape=+$('pieceType').value;for(let k of ['fire','sigla','thick','area','group'])a[k]=$(k).value;done()}
 function original(){
- let r=rows[n],a=defaults[n-1];
- pop('Excel · M2 B-C · '+n,'<p>Fila '+(n+1)+' de la planilla original.</p>'+(a.originalChange?'<div class="tip">'+esc(a.originalChange)+'</div>':'')+'<dl>'+rows[0].map((h,k)=>k===26?'':'<dt>'+(k>=26?'A':'')+String.fromCharCode(65+k%26)+' · '+esc(h)+'</dt><dd>'+(k===1?camera().map(p=>esc(p.file)+' · Referencia '+esc(p.origin)).join('<br>'):r[k]===''?'<i class="muted">Celda vacía</i>':esc(r[k]))+'</dd>').join('')+'</dl>')
+ let source=originalRows||rows,r=source[n],a=defaults[n-1];
+ pop('Excel · '+collectionTitle+' · '+n,'<p>Fila '+(n+1)+' de la planilla original.</p>'+(a.originalChange?'<div class="tip">'+esc(a.originalChange)+'</div>':'')+'<dl>'+source[0].map((h,k)=>!h?'':'<dt>'+(k>=26?'A':'')+String.fromCharCode(65+k%26)+' · '+esc(h)+'</dt><dd>'+(k===1?camera().map(p=>esc(p.file)+' · Referencia '+esc(p.origin)).join('<br>'):r[k]===''?'<i class="muted">Celda vacía</i>':esc(r[k]))+'</dd>').join('')+'</dl>')
 }
 function extras(obj,loc){
  return obj.extra.map((x,j)=>editing?'<button class="subtle" onclick="addExtra('+loc+','+j+')">'+esc(x.name)+' · '+esc(x.value)+'</button>':'<p class="extras"><b>'+esc(x.name)+'</b> &nbsp; '+esc(x.value)+'</p>').join('')
@@ -1337,7 +1365,7 @@ function headerInfo(a){
 }
 function showLeft(a){
  const m=(label,value)=>'<div><dt>'+label+'</dt><dd>'+esc(value)+'</dd></div>';
- const photo=a.sharedFrom===240?pipeRef():!camera().length?'<div class="noPhoto"><div>Fotografía pendiente<small>Fragmento '+n+' · M2 B-C</small></div></div>':camera().map((p,i)=>'<button class="photo" onclick="bigPhoto('+i+')" aria-label="Ampliar fotografía '+(i+1)+'">'+photoWindow(p)+'<span class="zoom">'+zoomIcon+' '+(camera().length===1?'Ampliar':'Foto '+(i+1))+'</span></button>').join('');
+ const photo=a.sharedFrom===240?pipeRef():!camera().length?'<div class="noPhoto"><div>Fotografía pendiente<small>Fragmento '+n+' · '+collectionTitle+'</small></div></div>':camera().map((p,i)=>'<button class="photo" onclick="bigPhoto('+i+')" aria-label="Ampliar fotografía '+(i+1)+'">'+photoWindow(p)+'<span class="zoom">'+zoomIcon+' '+(camera().length===1?'Ampliar':'Foto '+(i+1))+'</span></button>').join('');
  const info='<div class="withShape">'+diagram()+'<div class="spec"><dl>'+m('Sigla',a.sigla)+m('Sector de origen',a.area)+(a.thick?m(a.sharedFrom===148?'Grosor de referencia':'Grosor',a.thick):'')+(a.sharedFrom===148&&rows[n][31]?m('Grosor original',rows[n][31]):'')+'</dl>'+(editing?'<button class="subtle" onclick="editBase()">Editar forma y datos</button>':'')+'</div></div>';
  const other=extras(a,0)+(editing?'<button class="subtle" onclick="addExtra(0)">+ Variable del fragmento</button>':'');
  $('left').innerHTML='<section class="panel photoPanel"><div class="photostage">'+photo+'</div>'+(a.sharedFrom===240?'<p class="help">Dibujo de referencia · Tubo liso sin escala</p>':a.sharedFrom===148?'<p class="help">Foto de conjunto · 148–175 · Atributos comunes del 148</p>':'')+info+surfaceBlock(a)+(other?'<div class="other">'+other+'</div>':'')+'</section>'+
@@ -1400,6 +1428,7 @@ function surfaceInfo(a){
  return lines.length?'<div class="mapbox"><div><div class="caption">Datos compartidos</div>'+lines.join('')+'</div></div>':''
 }
 function render(){
+ $('collectionNav').innerHTML=collectionChoice();
  let a=rec();
  headerInfo(a);panelAudit();
  $('controls').innerHTML=editing?'<button onclick="discard()">Cancelar</button><button class="primary" onclick="keep()">Guardar ficha</button>':'<button class="navi" aria-label="Anterior" onclick="go(n-1)" '+(n===1?'disabled':'')+'>‹</button><button onclick="gallery()" aria-label="Ver los fragmentos">'+gridIcon+n+' de '+items.length+'</button><button class="navi" aria-label="Siguiente" onclick="go(n+1)" '+(n===items.length?'disabled':'')+'>›</button><button class="primary" onclick="startEd()">'+pencil+'Editar</button>';
@@ -1414,15 +1443,15 @@ function usageRows(list=items){
  list.forEach(a=>{
   const add=(c,f,face)=>{
    const e=c.ref&&f?.schemes.find(t=>t.id===c.ref);
-   out.push({numero:a.original,id_fragmento:a.id,id_uso:c.id||'',nivel:!f?'Superficie':e?'Esquema':'Campo',cara:face,id_campo:f?.id||'',cd:f?.cd||'',id_esquema:e?.id||'',esquema:e?.code||'',color:c.color,ubicacion:c.place,munsell:c.munsell||'',origen:c.source||'Registro anterior',marca_roja:a.red?1:0})
+   out.push({conjunto:a.collection||collectionTitle,numero:a.original,id_fragmento:a.id,id_uso:c.id||'',nivel:!f?'Superficie':e?'Esquema':'Campo',cara:face,id_campo:f?.id||'',cd:f?.cd||'',id_esquema:e?.id||'',esquema:e?.code||'',color:c.color,ubicacion:c.place,munsell:c.munsell||'',origen:c.source||'Registro anterior',marca_roja:a.red?1:0})
   };
   for(const side of sides)for(const c of a.surfaceHues[side])add(c,null,side);
   for(const f of a.fields)for(const c of f.colors)add(c,f,f.face)
  });
  return out
 }
-function exportHues(){
- const custom=byName(items.flatMap(a=>a.fields.flatMap(f=>f.colors))).filter(t=>!hues.includes(t)).sort((a,b)=>a.localeCompare(b,'es'));
+function exportHues(list=items){
+ const custom=byName(list.flatMap(a=>a.fields.flatMap(f=>f.colors))).filter(t=>!hues.includes(t)).sort((a,b)=>a.localeCompare(b,'es'));
  return [...hues,...custom]
 }
 function hueData(f,a,palette){
@@ -1432,7 +1461,7 @@ function hueData(f,a,palette){
 function colorCsv(){
  const list=usageRows();
  if(!list.length){pop('Usos del color','<p>Todavía no hay usos registrados.</p>');return}
- saveRows([Object.keys(list[0]),...list.map(row=>Object.values(row))],'M2BC_Usos_color.csv')
+ saveRows([Object.keys(list[0]),...list.map(row=>Object.values(row))],collections[collectionId].slug+'_Usos_color.csv')
 }
 function saveRows(data,filename){
  const quote=v=>{let s=String(v??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'};
@@ -1440,7 +1469,7 @@ function saveRows(data,filename){
 }
 function backupBox(){
  if(editing){pop('Exportar','<p>Guardá la ficha antes de exportar.</p>');return}
- pop('Exportar el registro','<div class="outList"><button onclick="csv()"><b>Campos · CSV</b><small>Una fila por campo, superficies y colores binarios.</small></button><button onclick="colorCsv()"><b>Usos del color · CSV</b><small>Una fila por uso, con cara, campo, esquema y Munsell.</small></button><button onclick="backup()"><b>Registro completo · JSON</b><small>Fotos, vínculos, cambios guardados y filas originales.</small></button></div><p class="guideNote">Los CSV y el JSON se descargan sin cifrar. En el CSV por campo, 1 indica presencia, 0 indica que ese color no figura en la lista registrada y una celda vacía indica falta de registro. Con pintura bicolor o tricolor y menos colores identificados, el registro queda parcial y las demás celdas de color quedan vacías.</p><details class="privateCopy"><summary>Respaldo cifrado de mis ediciones</summary><p>Para seguir en otro equipo, abrí allí el enlace completo e importá el archivo .apf. La base y las fotos originales siguen en el enlace.</p><div class="row"><button onclick="savePrivate()">Descargar copia</button><button onclick="$(\'copyFile\').click()">Importar copia</button><input type="file" accept=".apf" hidden id="copyFile" onchange="readPrivate(this.files[0])"></div>'+
+ pop('Exportar el registro','<div class="outList"><button onclick="exportAll(1)"><b>Todos los conjuntos · Campos CSV</b><small>'+collectionTotal+' fichas de Moralito en una matriz común.</small></button><button onclick="exportAll(2)"><b>Todos los conjuntos · JSON</b><small>Base completa con fotos, fichas y filas originales.</small></button><button onclick="csv()"><b>Campos · CSV</b><small>Una fila por campo, superficies y colores binarios.</small></button><button onclick="colorCsv()"><b>Usos del color · CSV</b><small>Una fila por uso, con cara, campo, esquema y Munsell.</small></button><button onclick="backup()"><b>Registro completo · JSON</b><small>Fotos, vínculos, cambios guardados y filas originales.</small></button></div><p class="guideNote">Los CSV y el JSON se descargan sin cifrar. En el CSV por campo, 1 indica presencia, 0 indica que ese color no figura en la lista registrada y una celda vacía indica falta de registro. Con pintura bicolor o tricolor y menos colores identificados, el registro queda parcial y las demás celdas de color quedan vacías.</p><details class="privateCopy"><summary>Respaldo cifrado de mis ediciones</summary><p>Para seguir en otro equipo, abrí allí el enlace completo e importá el archivo .apf. La base y las fotos originales siguen en el enlace.</p><div class="row"><button onclick="savePrivate()">Descargar copia</button><button onclick="$(\'copyFile\').click()">Importar copia</button><input type="file" accept=".apf" hidden id="copyFile" onchange="readPrivate(this.files[0])"></div>'+
  (window.showSaveFilePicker?'<p>Podés guardar automáticamente en un archivo de una carpeta sincronizada mientras esta pestaña siga abierta.</p><button onclick="attachBackup()">'+(mirror?'Desconectar archivo':'Elegir archivo nuevo')+'</button>':'')+'<p id="copyStatus" role="status"></p></details>')
 }
 let mirror=null,mirrorText='',mirrorIssue='',restoreSet=null;
@@ -1451,7 +1480,7 @@ async function asPrivate(){
  const payload=new Uint8Array(bytes.byteLength+12);payload.set(iv);payload.set(new Uint8Array(bytes),12);
  return 'APF1.'+b64(payload)
 }
-async function savePrivate(){download('M2BC_ediciones.apf',await asPrivate(),'application/octet-stream')}
+async function savePrivate(){download(collections[collectionId].slug+'_ediciones.apf',await asPrivate(),'application/octet-stream')}
 async function mirrorNow(){
  if(!mirror)return;
  try{
@@ -1465,7 +1494,7 @@ async function mirrorNow(){
 async function attachBackup(){
  if(mirror){mirror=null;mirrorIssue='';closePop();render();return}
  try{
-  const handle=await window.showSaveFilePicker({suggestedName:'M2BC_ediciones_'+Date.now()+'.apf'});
+  const handle=await window.showSaveFilePicker({suggestedName:collections[collectionId].slug+'_ediciones_'+Date.now()+'.apf'});
   if((await handle.getFile()).size){$('copyStatus').textContent='Elegí un archivo nuevo para conservar tu respaldo anterior.';return}
   mirrorText='';mirror=handle;await mirrorNow();closePop();render()
  }catch(e){if(e.name!=='AbortError'&&$('copyStatus'))$('copyStatus').textContent='No se pudo conectar el archivo. Podés descargar la copia.'}
@@ -1503,7 +1532,7 @@ async function restorePrivate(){
    }
    undo.push([k,prior])
   }
-  if(previous)download('M2BC_antes_de_importar.apf',previous,'application/octet-stream');
+  if(previous)download(collections[collectionId].slug+'_antes_de_importar.apf',previous,'application/octet-stream');
   for(const [k,value] of changes)localStorage.setItem(k,value);
   for(const [,,a] of changes)items[a.original-1]=a;
   undo.length=0;
@@ -1519,21 +1548,34 @@ async function encodeRecord(d){
  const out=new Uint8Array(12+ct.byteLength);out.set(iv);out.set(new Uint8Array(ct),12);return b64(out)
 }
 function download(name,txt,mime){let url=URL.createObjectURL(new Blob([txt],{type:mime}));let a=document.createElement('a');a.download=name;a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);closePop()}
-function backup(){
- const fragmentos=items.map(a=>({...a,apertura:aperture(a),forma:shapes[a.shape],coccion:firing[a.fire],fields:a.fields.map(f=>({...f,tecnicas:f.techIds.map(techName),resumenColor:colorStats(f)}))}));
- download('M2BC_Registro.json',JSON.stringify({hoja:'M2 B-C',originales:rows,fragmentos,usosColor:usageRows(),paleta:exportHues(),fotos:photos.flat(),campos:cd,simetrias:syms,tecnicas:namesTech,auditoria:audit},null,2),'application/json')
+function bundleJson(bundle){
+ const fragmentos=bundle.items.map(a=>({...a,apertura:aperture(a),forma:shapes[a.shape],coccion:firing[a.fire],fields:a.fields.map(f=>({...f,tecnicas:f.techIds.map(techName),resumenColor:colorStats(f)}))}));
+ return {conjunto:bundle.collectionTitle,hoja:bundle.collectionTitle,originales:bundle.originalRows||bundle.rows,fragmentos,usosColor:usageRows(bundle.items),paleta:exportHues(bundle.items),fotos:bundle.photos.flat(),campos:cd,simetrias:syms,tecnicas:namesTech,auditoria:bundle.audit}
 }
-function csv(){
- const palette=exportHues();
- const data=[['Numero','Sigla','Forma','ID_fragmento','ID_campo','Campo','Cara','Sectores','Esquemas_y_tecnicas','Simetria','Lineas','Tres_lineas','Puntos_incisos','Pintura_en_incisiones','Colores','Observaciones','Fotos','Apertura','Coccion','CD','Codigo_tecnica_campo','Tecnica_campo','Origen_tecnica','Marca_roja','Auditoria_importacion','Sector_origen','Grosor','Grupo_original','Tipo_original','Campo_original','Tecnica_exterior_original','Tecnica_interior_original','Esquemas','Clase_simetria','Tratamiento_exterior','Tratamiento_interior','Variables_fragmento','Variables_campo','Color_exterior_original','Color_interior_original','Superficie_decorada_original','N_campos','Simetria_exterior_original','Simetria_interior_original','Cantidad_colores_ext_original','Cantidad_colores_int_original','Notas_de_migracion','Atributos_desde','Grosor_original','Imagen_de_referencia','Superficie_exterior','Superficie_interior','N_colores_campo','Clasificacion_cromatica','Estado_color','N_usos_color',...palette.map(h=>'Color_'+norm(h).replace(/ +/g,'_'))]];
- items.forEach((a,j)=>{
- const r=rows[j+1],notes=pending(j+1).join(' | ');
+function backup(){download(collections[collectionId].slug+'_Registro.json',JSON.stringify(bundleJson(activeCollection()),null,2),'application/json')}
+async function exportAll(mode){
+ if(editing||busy)return;
+ busy=true;pop('Preparando la base','<p>Reuniendo los conjuntos y tus ediciones locales…</p>');
+ try{
+  const bundles=await allCollections(),list=bundles.flatMap(b=>b.items),palette=exportHues(list);
+  if(mode===1){const matrix=bundles.map(b=>csvRows(b,palette));saveRows([matrix[0][0],...matrix.flatMap(m=>m.slice(1))],'Moralito_Campos.csv')}
+  else download('Moralito_Registro.json',JSON.stringify({schemaVersion:1,sitio:'Moralito',conjuntos:bundles.map(bundleJson),total:list.length},null,2),'application/json');
+  pop('Exportación completa','<p>'+list.length+' fichas de '+bundles.length+' conjuntos.</p><button onclick="backupBox()">Volver a exportar</button>')
+ }catch{pop('No se pudo exportar','<p>Comprobá la conexión y las ediciones guardadas. No se modificaron tus datos.</p>')}
+ finally{busy=false}
+}
+
+function csvRows(bundle,palette){
+ const data=[['Conjunto','Numero','Sigla','Forma','ID_fragmento','ID_campo','Campo','Cara','Sectores','Esquemas_y_tecnicas','Simetria','Lineas','Tres_lineas','Puntos_incisos','Pintura_en_incisiones','Colores','Observaciones','Fotos','Apertura','Coccion','CD','Codigo_tecnica_campo','Tecnica_campo','Origen_tecnica','Marca_roja','Auditoria_importacion','Sector_origen','Grosor','Grupo_original','Tipo_original','Campo_original','Tecnica_exterior_original','Tecnica_interior_original','Esquemas','Clase_simetria','Tratamiento_exterior','Tratamiento_interior','Variables_fragmento','Variables_campo','Color_exterior_original','Color_interior_original','Superficie_decorada_original','N_campos','Simetria_exterior_original','Simetria_interior_original','Cantidad_colores_ext_original','Cantidad_colores_int_original','Notas_de_migracion','Atributos_desde','Grosor_original','Imagen_de_referencia','Superficie_exterior','Superficie_interior','N_colores_campo','Clasificacion_cromatica','Estado_color','N_usos_color',...palette.map(h=>'Color_'+norm(h).replace(/ +/g,'_'))]];
+ bundle.items.forEach((a,j)=>{
+ const r=bundle.rows[j+1],notes=bundle.audit.flatMap(([,lines])=>lines.filter(([i])=>i===j+1).map(([,t])=>t)).join(' | ');
  for(let f of a.fields.length?a.fields:[null]){
  const loc=f?(f.name||(a.shape===2&&f.cd===2?'Cuerpo externo de la botella':cd[f.cd])):'';
- data.push([a.original,a.sigla,shapes[a.shape],a.id,f?.id,f?codeOf(f.cd)+' '+loc:'',f?.face,f?.sectors.join(' / '),f?.schemes.map(e=>'E'+e.code+' '+e.label+(e.tech.length?' ['+e.tech.join(' + ')+']':'')).join(' | '),f?.sym?formatSym(f.sym):'',f?.lines,f?.three,f?.points,f?.paint,f?.colors.map(c=>c.color+' '+c.place).join(' | '),a.observation,photos[j].map(p=>p.file).join(' | '),aperture(a),firing[a.fire],f?.cd,f?.techIds.filter(t=>namesTech[t]).join(' / '),techText(f),f?.techSource,a.red?1:0,notes,a.area,a.thick,a.group,r[5],r[8],r[10],r[11],f?.schemes.map(e=>e.code).join(' / '),f?.sym,...a.surface,JSON.stringify(a.extra),JSON.stringify(f?.extra||[]),r[29],r[30],r[24],a.fields.length,r[20],r[21],r[27],r[28],a.originalChange,a.sharedFrom||'',r[31],a.sharedFrom===240?'Ilustración sin escala':a.sharedFrom===148?'Fotografía de conjunto':'',...hueData(f,a,palette)])
+ data.push([bundle.collectionTitle,a.original,a.sigla,shapes[a.shape],a.id,f?.id,f?codeOf(f.cd)+' '+loc:'',f?.face,f?.sectors.join(' / '),f?.schemes.map(e=>'E'+e.code+' '+e.label+(e.tech.length?' ['+e.tech.join(' + ')+']':'')).join(' | '),f?.sym?formatSym(f.sym):'',f?.lines,f?.three,f?.points,f?.paint,f?.colors.map(c=>c.color+' '+c.place).join(' | '),a.observation,bundle.photos[j].map(p=>p.file).join(' | '),aperture(a),firing[a.fire],f?.cd,f?.techIds.filter(t=>namesTech[t]).join(' / '),techText(f),f?.techSource,a.red?1:0,notes,a.area,a.thick,a.group,r[5],r[8],r[10],r[11],f?.schemes.map(e=>e.code).join(' / '),f?.sym,...a.surface,JSON.stringify(a.extra),JSON.stringify(f?.extra||[]),r[29],r[30],r[24],a.fields.length,r[20],r[21],r[27],r[28],a.originalChange,a.sharedFrom||'',r[31],a.sharedFrom===240?'Ilustración sin escala':a.sharedFrom===148?'Fotografía de conjunto':'',...hueData(f,a,palette)])
  }});
- saveRows(data,'M2BC_Campos.csv')
+ return data
 }
+function csv(){saveRows(csvRows(activeCollection(),exportHues()),collections[collectionId].slug+'_Campos.csv')}
 window.addEventListener('resize',resizePhoto);
 window.addEventListener('keydown',event=>{if($('popup').open||editing||!items.length||event.altKey||event.ctrlKey||event.metaKey)return;if(event.key==='ArrowRight')go(n+1);if(event.key==='ArrowLeft')go(n-1)});
 window.addEventListener('beforeunload',e=>{if(editing){e.preventDefault();e.returnValue=''}});
