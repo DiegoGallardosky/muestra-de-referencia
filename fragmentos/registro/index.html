@@ -223,11 +223,31 @@ dialog .colorStudio label:not(.chip),dialog .findPanel label:not(.chip){font-siz
 @media(max-width:600px){.ex7{grid-template-columns:1fr;padding:10px;gap:5px}.ex7 svg{height:102px}.jump7 button,#moves7 button{font-size:13px;padding:7px}.family7 h3 small{display:block;margin:4px 0}.intro7 p{font-size:14px}}
 
 
-.collectionEyebrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.collectionChoice{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none}.collectionChoice select{min-width:126px;max-width:220px;padding:7px 28px 7px 10px;font-weight:600;min-height:34px}.collectionChoice small{white-space:nowrap;font-weight:400;color:#63746e}.findPanel>.collectionChoice{margin-bottom:12px}.collectionEyebrow .collectionChoice small{display:none}</style></head><body><header><div class="wrap between"><div class="brand"><svg width="35" height="37" viewBox="0 0 38 38" aria-hidden="true" fill="none" stroke-linejoin="round" stroke-width="2.1"><path d="M3 6 19 17 35 6M3 13 19 24 35 13M3 20 19 31 35 20" stroke="#ffa576"/><path d="M13 5 19 9 25 5M6 27 19 36 32 27" stroke="#e8ecda"/></svg><div>Arqueo Patterns <span>Fragmentos</span></div></div><button id="lexOpen" hidden onclick="guideHome()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.65" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Diccionario</button></div></header><main class="wrap">
+.collectionEyebrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.collectionNav{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.collectionNav button{min-height:32px;padding:6px 12px;border-radius:7px;font-size:12px;font-weight:700;letter-spacing:0;text-transform:none;background:#fff;color:#27544a;border:1px solid #d4ded8}
+.collectionNav button[aria-current=true]{background:#24574e;color:#fff;border-color:#24574e}
+.collectionWindows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin:0 0 16px}
+.collectionWindow{position:relative;display:flex;gap:16px;justify-content:space-between;text-align:left;align-items:center;width:100%;min-height:100px;border:1px solid #cedbd5;background:#fff;border-radius:13px;padding:19px 20px;transition:border-color .15s,background .15s}
+.collectionWindow:hover{border-color:#548476;background:#f1f7f3}
+.collectionWindow.active{border:2px solid #23695a;padding:18px 19px;background:#eef5f0;box-shadow:inset 0 0 0 1px #e4eee7}
+.collectionWindow:focus-visible,.collectionNav button:focus-visible{outline:3px solid #c77c40;outline-offset:3px}
+.collectionWindow .setLabel{display:block;color:#30534a;font-size:23px;font-weight:700;font-family:inherit;letter-spacing:-.03em}
+.collectionWindow .setCount{display:block;margin-top:5px;color:#687d73;font-size:14px;font-weight:400}
+.collectionWindow .setArrow{flex:none;font-size:24px;line-height:1;color:#447563}
+.collectionWindow.active .setArrow{color:#1e6555}
+.collectionOverview{max-width:920px;margin:52px auto 0}
+.collectionOverview h1{margin:0 0 8px}
+.collectionOverview .collectionWindow{min-height:190px;align-items:flex-start;flex-direction:column;padding:25px;gap:14px}
+.collectionOverview .collectionWindow .setLabel{font-size:32px}
+.collectionOverview .collectionWindow .setArrow{align-self:flex-end;font-size:24px}
+.collectionOverview .collectionWindows{gap:16px;margin-top:28px}
+.collectionOverview .collectionSummary{font-size:15px;color:#536b61;margin:0}
+@media(max-width:540px){.collectionWindows{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.collectionWindow{padding:13px 10px;min-height:88px;gap:7px}.collectionWindow.active{padding:12px 9px}.collectionWindow .setLabel{font-size:18px}.collectionWindow .setCount{font-size:12px}.collectionWindow .setArrow{font-size:19px}.collectionOverview .collectionWindow{min-height:146px;padding:16px 12px}.collectionOverview .collectionWindow .setLabel{font-size:24px}.collectionOverview .collectionWindows{gap:8px}}</style></head><body><header><div class="wrap between"><div class="brand"><svg width="35" height="37" viewBox="0 0 38 38" aria-hidden="true" fill="none" stroke-linejoin="round" stroke-width="2.1"><path d="M3 6 19 17 35 6M3 13 19 24 35 13M3 20 19 31 35 20" stroke="#ffa576"/><path d="M13 5 19 9 25 5M6 27 19 36 32 27" stroke="#e8ecda"/></svg><div>Arqueo Patterns <span>Fragmentos</span></div></div><button id="lexOpen" hidden onclick="guideHome()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.65" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Diccionario</button></div></header><main class="wrap">
 <section id="gate" class="panel"><div class="eyebrow">Arqueo Patterns</div><h1>Registro de fragmentos</h1><p id="message" role="status">Abriendo la colección…</p></section>
-<div id="app" hidden><div class="between top"><div><div class="eyebrow collectionEyebrow">Moralito <span id="collectionNav"></span></div><div class="identity"><h1 id="title"></h1><span id="aperture"></span><span id="redLabel" class="redBadge" hidden>Marca roja</span></div><div class="classline"><span id="kind"></span><span id="fieldCount" class="fieldcount"></span></div></div><nav id="controls" aria-label="Recorrer o editar"></nav></div>
+<section id="collectionsHome" class="collectionOverview" hidden></section><div id="app" hidden><div class="between top"><div><div class="eyebrow collectionEyebrow">Moralito <span id="collectionNav"></span></div><div class="identity"><h1 id="title"></h1><span id="aperture"></span><span id="redLabel" class="redBadge" hidden>Marca roja</span></div><div class="classline"><span id="kind"></span><span id="fieldCount" class="fieldcount"></span></div></div><nav id="controls" aria-label="Recorrer o editar"></nav></div>
 <div class="layout"><section class="left" id="left"></section><section id="fields" aria-label="Decoración"></section></div>
-<footer class="between"><div id="status" role="status"></div><div class="row"><button class="subtle" id="review" onclick="openAudit()">Auditoría</button><button class="subtle" onclick="original()">Ver fila de Excel</button><button class="quiet" onclick="backupBox()">Exportar</button></div></footer></div>
+<footer class="between"><div id="status" role="status"></div><div class="row"><button class="subtle" onclick="collectionHome()">Conjuntos</button><button class="subtle" id="review" onclick="openAudit()">Auditoría</button><button class="subtle" onclick="original()">Ver fila de Excel</button><button class="quiet" onclick="backupBox()">Exportar</button></div></footer></div>
 </main>
 <dialog id="popup" aria-labelledby="popTitle"><div class="head between"><h2 id="popTitle"></h2><button class="close" aria-label="Cerrar" onclick="closePop()">×</button></div><div id="inside"></div></dialog>
 <script>
@@ -739,8 +759,20 @@ const routeId=new URLSearchParams(location.search).get('conjunto');
 let collectionId=Object.hasOwn(collections,routeId)?routeId:'m2bc',collectionTitle=collections[collectionId].name,originalRows=null;
 const collectionTotal=Object.values(collections).reduce((sum,c)=>sum+c.count,0);
 let n=30,chosen=0,rows=[],defaults=[],items=[],photos=[],editing=false,draft=null,key,storageId,busy=false;
-function collectionChoice(){return '<label class="collectionChoice">Conjunto <select aria-label="Conjunto arqueológico" onchange="switchCollection(this.value)" '+(editing?'disabled':'')+'>'+Object.entries(collections).map(([id,c])=>opt(id,c.name+' · '+c.count,collectionId)).join('')+'</select><small>'+collectionTotal+' registros en Moralito</small></label>'}
-function switchCollection(id){if(editing||busy||id===collectionId||!Object.hasOwn(collections,id))return;const u=new URL(location.href);u.searchParams.set('conjunto',id);u.searchParams.set('vista','galeria');for(const k of ['fragmento','auditoria','tecnica','seccion'])u.searchParams.delete(k);location.href=u.href}
+const displayCollection=c=>c.name.replace('B-C','B/C');
+function collectionChoice(){return '<nav class="collectionNav" aria-label="Conjuntos de Moralito">'+Object.entries(collections).map(([id,c])=>'<button type="button" aria-current="'+(id===collectionId)+'" '+(editing?'disabled':'')+' onclick="switchCollection(\''+id+'\')">'+esc(displayCollection(c))+'</button>').join('')+'</nav>'}
+function collectionWindows(home=false){
+ return '<nav class="collectionWindows" aria-label="Galerías de Moralito">'+Object.entries(collections).map(([id,c])=>{
+ const active=!home&&id===collectionId;
+ return '<button type="button" class="collectionWindow '+(active?'active':'')+'" '+(active?'aria-current="true" ':'')+'aria-label="Abrir '+esc(displayCollection(c))+', '+c.count+' fragmentos" onclick="switchCollection(\''+id+'\')"><span><span class="setLabel">'+esc(displayCollection(c))+'</span><span class="setCount">'+c.count+' fragmentos</span></span><span class="setArrow" aria-hidden="true">'+(active?'✓':'→')+'</span></button>'
+ }).join('')+'</nav>'
+}
+function collectionHome(){if(editing||busy)return;closePop();$('app').hidden=true;$('collectionsHome').hidden=false;$('collectionsHome').innerHTML='<h1>Moralito</h1><p class="collectionSummary">'+collectionTotal+' fragmentos · '+Object.keys(collections).length+' conjuntos</p>'+collectionWindows(true);const u=new URL(location.href);u.searchParams.set('vista','conjuntos');for(const k of ['fragmento','auditoria','tecnica','seccion'])u.searchParams.delete(k);history.replaceState(null,'',u.href);window.scrollTo(0,0)}
+function switchCollection(id){if(editing||busy||!Object.hasOwn(collections,id))return;
+ const u=new URL(location.href);u.searchParams.set('conjunto',id);u.searchParams.set('vista','galeria');for(const k of ['fragmento','auditoria','tecnica','seccion'])u.searchParams.delete(k);
+ if(id===collectionId){history.replaceState(null,'',u.href);$('collectionsHome').hidden=true;$('app').hidden=false;gallery();return}
+ location.href=u.href
+}
 async function readParts(files){const parts=await Promise.all(files.map(async file=>{const r=await fetch('./'+file,{credentials:'omit',referrerPolicy:'no-referrer'});if(!r.ok)throw Error('Archivo no disponible');return r.arrayBuffer()}));return new Uint8Array(await new Blob(parts).arrayBuffer())}
 async function readCollection(id,base,hk){
  const meta=collections[id], b=meta.legacy?await getPack():await readParts(meta.files);
@@ -797,6 +829,7 @@ async function loadBundle(){
  if(!problem&&route.get('vista')==='diccionario'){
  const id=Number(route.get('tecnica'));if(guideTech[id])openTechnique(id,true);else guideHome(({formas:5,campos:2,esquemas:3,simetrias:4,registro:1})[route.get('seccion')]||0)
  }
+ if(!problem&&route.get('vista')==='conjuntos')collectionHome();
  if(!problem&&route.get('vista')==='color')paintBox(field()?0:1);if(!problem&&route.get('vista')==='galeria')gallery();
  if(!problem&&new URLSearchParams(location.search).get('vista')==='dibujo')openDrawing();
  if(location.search.includes('auditoria=1')&&!problem)auditList();if(problem)pop('Copia local','<p>No se pudieron leer todos los cambios de este navegador. Se muestra la versión original en las fichas afectadas.</p>')
@@ -1250,7 +1283,7 @@ function gallery(reset=true){
  const fs=items.flatMap(a=>a.fields);
  const bar=facet('Forma','form',items.map(a=>shapes[a.shape]))+facet('Técnica','tech',fs.flatMap(f=>f.techIds.map(techName)))+facet('Esquema','scheme',fs.flatMap(f=>f.schemes.map(e=>'E'+e.code)))+facet('Color decorativo','color',[...byName(fs.flatMap(f=>f.colors)),'Sin registrar','Sin color añadido']);
  const more=facet('Simetría','sym',fs.map(f=>f.sym?formatSym(f.sym):'Sin registrar'))+facet('Campo','field',fs.map(f=>codeOf(f.cd)))+facet('Cara','side',sides)+facet('Superficie','base',byName(items.flatMap(a=>sides.flatMap(k=>a.surfaceHues[k]))));
- pop('Fragmentos · '+collectionTitle,'<div class="findPanel">'+collectionChoice()+'<div class="findRow"><label>Número<input type="search" inputmode="numeric" placeholder="N.º" aria-label="Número de fragmento" value="'+esc(filters.num)+'" oninput="filters.num=this.value;filterGrid()"></label>'+bar+'</div><details><summary>Más filtros</summary><div class="findRow moreRow">'+more+'</div><label class="chip"><input type="checkbox" '+(filters.exclude?'checked':'')+' onchange="filters.exclude=this.checked;filterGrid()">Excluir las marcas rojas</label></details><div class="between hitInfo"><strong id="hits" aria-live="polite"></strong><button class="subtle" onclick="gallery()">Limpiar</button><button id="compareMode" onclick="setCompare()"></button></div></div><div id="gResults" class="thumbgrid"></div>',true);
+ pop('Galería · '+displayCollection(collections[collectionId]),collectionWindows()+'<div class="findPanel"><div class="findRow"><label>Número<input type="search" inputmode="numeric" placeholder="N.º" aria-label="Número de fragmento" value="'+esc(filters.num)+'" oninput="filters.num=this.value;filterGrid()"></label>'+bar+'</div><details><summary>Más filtros</summary><div class="findRow moreRow">'+more+'</div><label class="chip"><input type="checkbox" '+(filters.exclude?'checked':'')+' onchange="filters.exclude=this.checked;filterGrid()">Excluir las marcas rojas</label></details><div class="between hitInfo"><strong id="hits" aria-live="polite"></strong><button class="subtle" onclick="gallery()">Limpiar</button><button id="compareMode" onclick="setCompare()"></button></div></div><div id="gResults" class="thumbgrid"></div>',true);
  filterGrid()
 }
 function setCompare(){compareFrom=compareFrom?null:n;filterGrid()}
